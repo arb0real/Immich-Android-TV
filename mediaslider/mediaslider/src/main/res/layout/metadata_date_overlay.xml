@@ -1,25 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/metadata_date"
+    android:id="@+id/metadata_date_holder"
     android:layout_width="0dp"
     android:layout_height="wrap_content"
     android:background="@drawable/metadata_date_scrim"
     android:elevation="10dp"
-    android:ellipsize="end"
-    android:fontFamily="@string/font_family"
-    android:gravity="start"
-    android:maxLines="2"
+    android:orientation="horizontal"
     android:paddingStart="32dp"
     android:paddingTop="36dp"
-    android:paddingEnd="48dp"
+    android:paddingEnd="32dp"
     android:paddingBottom="36dp"
-    android:shadowColor="#FF000000"
-    android:shadowDx="0"
-    android:shadowDy="0"
-    android:shadowRadius="6"
-    android:textColor="#FFFFFFFF"
-    android:textSize="22sp"
-    android:textStyle="bold"
-    android:visibility="gone"
-    tools:text="Monday, 13th July 2026" />
+    android:visibility="gone">
+
+    <!-- the photo's date; the left photo's for a pair -->
+    <TextView
+        android:id="@+id/metadata_date"
+        style="@style/MetaDataDate"
+        android:gravity="start"
+        tools:text="Monday, 13th July 2026" />
+
+    <!-- the right photo's date, only for a pair -->
+    <TextView
+        android:id="@+id/metadata_date_right"
+        style="@style/MetaDataDate"
+        android:gravity="end"
+        tools:text="Saturday, 2nd May 2025" />
+</LinearLayout>
