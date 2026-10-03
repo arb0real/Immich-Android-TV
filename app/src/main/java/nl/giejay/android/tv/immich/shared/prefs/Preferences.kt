@@ -240,10 +240,6 @@ data object SLIDER_ZOOM_EFFECT : IntSeekbarPref(50,
     ImmichApplication.appContext!!.getString(R.string.zoom_effect_percent),
     ImmichApplication.appContext!!.getString(R.string.zoom_effect_percent_desc))
 
-data object SLIDER_PAN_EFFECT : IntSeekbarPref(50,
-    ImmichApplication.appContext!!.getString(R.string.pan_effect_percent),
-    ImmichApplication.appContext!!.getString(R.string.pan_effect_percent_desc))
-
 data object SLIDER_FORCE_ORIGINAL_VIDEO : BooleanPref(false,
     ImmichApplication.appContext!!.getString(R.string.force_original_video),
     ImmichApplication.appContext!!.getString(R.string.force_original_video_desc))
@@ -333,8 +329,7 @@ data object ScreensaverPrefScreen : PrefScreen(ImmichApplication.appContext!!.ge
             SCREENSAVER_ANIMATE_ASSET_SLIDE,
             SLIDER_ANIMATION_SPEED,
             SLIDER_ZOOM_SCROLL_PANORAMAS,
-            SLIDER_ZOOM_EFFECT,
-            SLIDER_PAN_EFFECT)),
+            SLIDER_ZOOM_EFFECT)),
         PrefCategory(ImmichApplication.appContext!!.getString(R.string.category_videos), listOf(
             SCREENSAVER_INCLUDE_VIDEOS,
             SCREENSAVER_PLAY_SOUND,

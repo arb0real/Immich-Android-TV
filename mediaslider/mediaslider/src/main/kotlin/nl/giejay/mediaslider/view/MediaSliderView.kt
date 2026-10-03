@@ -176,6 +176,11 @@ open class MediaSliderView(context: Context) : ConstraintLayout(context) {
         }
     }.toList()
 
+    /** Logs the slide once its crop and faces had a moment to load. */
+    private fun scheduleSlideLog(index: Int) {
+        mainHandler.postDelayed({ logSlide(index) }, SLIDE_LOG_DELAY_MS)
+    }
+
     /** One logcat line per photo, so a bad crop or a stall can be explained from the logs. */
     private fun logSlide(index: Int) {
         if (!isConfigReady || mPager.currentItem != index) return
@@ -300,8 +305,6 @@ open class MediaSliderView(context: Context) : ConstraintLayout(context) {
                 }
                 val sliderItem = config.items[sliderItemIndex]
                 val mainItem = sliderItem.mainItem
-                // give the crop and faces a moment, they may still be loading
-                mainHandler.postDelayed({ logSlide(sliderItemIndex) }, SLIDE_LOG_DELAY_MS)
 
                 viewPlugins.forEach { entry ->
                     entry.plugin.onPageSettled(viewPluginContext, config, sliderItem, sliderItemIndex, mainHandler, entry.state)
@@ -310,6 +313,7 @@ open class MediaSliderView(context: Context) : ConstraintLayout(context) {
                 config.onAssetSelected(sliderItem)
 
                 if (sliderItem.type == SliderItemType.VIDEO) {
+                    scheduleSlideLog(sliderItemIndex)
                     val viewTag = mPager.findViewWithTag<ExoPlayerView>("view$sliderItemIndex") ?: return
                     if (!viewTag.isReady()) {
                         Timber.e("Player is not initialized properly, cannot play video.")
@@ -330,15 +334,23 @@ open class MediaSliderView(context: Context) : ConstraintLayout(context) {
                 } else {
                     controller.setCurrentPlayer(null)
                     controller.configureController(sliderItem, sliderItemIndex)
+                    // a zoom never carries over to another photo
+                    imageViews(mPager).forEach { it.stopZoomEffect() }
+                    val viewTag = mPager.findViewWithTag<ViewGroup>("view$sliderItemIndex")
+                    val touchImageView = viewTag?.children?.firstOrNull() as? TouchImageView
+                    val zooms = controller.slideShowPlaying && touchImageView != null && config.zoomAndScrollPanorama &&
+                        !sliderItem.hasSecondaryItem()
                     if (controller.slideShowPlaying) {
                         controller.startTimerNextAsset()
-                        val viewTag = mPager.findViewWithTag<ViewGroup>("view$sliderItemIndex") ?: return
-                        val touchImageView = viewTag.children.first() as? TouchImageView
-                        if (touchImageView != null && config.zoomAndScrollPanorama && config.interval >= 10 && mainItem.isPanorama) {
-                            touchImageView.zoomAndScrollPanorama(config, sliderItem)
-                        } else if (touchImageView != null && config.zoomAndScrollPanorama && !mainItem.isPanorama) {
-                            touchImageView.zoomAndPanEffect(config, sliderItem)
-                        }
+                    }
+                    if (zooms && mainItem.isPanorama && config.interval >= 10) {
+                        touchImageView!!.zoomAndScrollPanorama(config, sliderItem)
+                        touchImageView.zoomDescription = "panorama scroll"
+                        scheduleSlideLog(sliderItemIndex)
+                    } else if (zooms) {
+                        touchImageView!!.zoomTowardFaces(config) { logSlide(sliderItemIndex) }
+                    } else {
+                        scheduleSlideLog(sliderItemIndex)
                     }
                 }
             }

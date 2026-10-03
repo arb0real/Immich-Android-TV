@@ -25,7 +25,6 @@ class MediaSliderConfiguration(
     val metaDataConfig: List<MetaDataItem>,
     val zoomAndScrollPanorama: Boolean,
     val zoomEffectPercent: Int,
-    val panEffectPercent: Int,
     val useLargeVideoBuffer: Boolean = false,
     /** When true, [nl.giejay.mediaslider.plugin.DateOverlayViewPlugin] shows DATE at the top. */
     val showDateTopLeft: Boolean = false,

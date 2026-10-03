@@ -161,8 +161,6 @@
     <string name="zoom_scroll_panoramas_desc">Pendant les diaporamas, appliquer des effets de zoom et de panoramique aux pages avec une seule photo. Zoomer automatiquement les photos panoramiques pour remplir l’écran et les faire défiler de bas en haut ou de gauche à droite.</string>
     <string name="zoom_effect_percent">Intensité de l’effet de zoom %</string>
     <string name="zoom_effect_percent_desc">Ajuster l’intensité de l’effet de zoom.</string>
-    <string name="pan_effect_percent">Intensité de l’effet de panoramique %</string>
-    <string name="pan_effect_percent_desc">Ajuster l’intensité de l’effet de panoramique.</string>
 
     <!-- Other preferences -->
     <string name="photos_in_albums">Photos dans les albums</string>
