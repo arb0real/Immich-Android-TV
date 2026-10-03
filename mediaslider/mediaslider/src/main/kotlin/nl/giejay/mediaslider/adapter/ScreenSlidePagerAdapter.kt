@@ -23,6 +23,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import nl.giejay.mediaslider.player.AmlogicSafeRenderersFactory
 import nl.giejay.mediaslider.config.MediaSliderConfiguration
+import nl.giejay.mediaslider.model.CropRecord
 import nl.giejay.mediaslider.model.FaceStatus
 import nl.giejay.mediaslider.model.FocusArea
 import nl.giejay.mediaslider.model.SliderItem
@@ -30,6 +31,8 @@ import nl.giejay.mediaslider.model.SliderItemType
 import nl.giejay.mediaslider.model.SliderItemViewHolder
 import nl.giejay.mediaslider.view.ExoPlayerListener
 import nl.giejay.mediaslider.view.ExoPlayerView
+import nl.giejay.mediaslider.transformations.GlideTransformations
+import nl.giejay.mediaslider.transformations.fillTransformation
 import nl.giejay.mediaslider.view.TouchImageView
 import timber.log.Timber
 
@@ -70,11 +73,11 @@ class ScreenSlidePagerAdapter(private val context: Context,
         if (model.type == SliderItemType.IMAGE) {
             if (model.hasSecondaryItem()) {
                 view = inflater.inflate(R.layout.image_double_item, container, false)
-                loadImageIntoView(view, R.id.left_image, position, model.mainItem)
-                loadImageIntoView(view, R.id.right_image, position, model.secondaryItem!!)
+                loadImageIntoView(view, R.id.left_image, position, model.mainItem, isHalf = true)
+                loadImageIntoView(view, R.id.right_image, position, model.secondaryItem!!, isHalf = true)
             } else {
                 view = inflater.inflate(R.layout.image_item, container, false)
-                loadImageIntoView(view, R.id.mBigImage, position, model.mainItem)
+                loadImageIntoView(view, R.id.mBigImage, position, model.mainItem, isHalf = false)
             }
         } else if (model.type == SliderItemType.VIDEO) {
             // Use texture view for vertical videos OR if this position previously failed with SurfaceView
@@ -110,7 +113,8 @@ class ScreenSlidePagerAdapter(private val context: Context,
     private fun loadImageIntoView(imageRootLayout: View,
                                   imageViewResource: Int,
                                   position: Int,
-                                  model: SliderItem) {
+                                  model: SliderItem,
+                                  isHalf: Boolean) {
         val imageView: TouchImageView = imageRootLayout.findViewById(imageViewResource)
         this.imageView = imageView
         val progressBar = imageRootLayout.findViewById<ProgressBar>(R.id.mProgressBar)
@@ -119,7 +123,7 @@ class ScreenSlidePagerAdapter(private val context: Context,
         }
         imageView.sliderItem = model
         if (!config.glideTransformation.usesFocusAreas) {
-            loadImageIntoView(imageView, position, model, emptyList())
+            loadImageIntoView(imageView, position, model, emptyList(), isHalf)
             return
         }
         // fetch the focus areas (e.g. faces) first so the crop can be positioned around them
@@ -137,7 +141,7 @@ class ScreenSlidePagerAdapter(private val context: Context,
                     null
                 }
             } ?: emptyList()
-            loadImageIntoView(imageView, position, model, focusAreas)
+            loadImageIntoView(imageView, position, model, focusAreas, isHalf)
         }
         focusJobs.getOrPut(position) { mutableListOf() }.add(job)
     }
@@ -145,8 +149,15 @@ class ScreenSlidePagerAdapter(private val context: Context,
     private fun loadImageIntoView(imageView: TouchImageView,
                                   position: Int,
                                   model: SliderItem,
-                                  focusAreas: List<FocusArea>) {
-        val transformation = config.glideTransformation.transform(context, config, focusAreas) { model.crop = it }
+                                  focusAreas: List<FocusArea>,
+                                  isHalf: Boolean) {
+        val onCrop: (CropRecord) -> Unit = { model.crop = it }
+        val transformation = if (config.glideTransformation == GlideTransformations.FILL) {
+            val scrollsAsPanorama = model.isPanorama && config.zoomAndScrollPanorama && config.interval >= 10
+            fillTransformation(focusAreas, isHalf, scrollsAsPanorama, onCrop)
+        } else {
+            config.glideTransformation.transform(context, config, focusAreas, onCrop)
+        }
         var glideLoader = Glide.with(context)
             .load(if (config.isOnlyUseThumbnails) model.thumbnailUrl else model.url)
             .transform(transformation)

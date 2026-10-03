@@ -152,14 +152,6 @@
     <string name="show_city_desc">Показывать город элемента в слайд-шоу</string>
     <string name="customize_metadata_viewer">Настроить метаданные</string>
     <string name="configure_metadata_viewer">Настроить, что показывать в просмотрщике</string>
-    <string name="merge_portrait_photos">Объединять портретные фото</string>
-    <string name="merge_portrait_photos_desc">Показывать два портретных фото рядом</string>
-    <string name="safe_center_crop_max_cutoff_height">Safe Center Crop: макс. обрезка по высоте, %</string>
-    <string name="safe_center_crop_max_cutoff_height_desc">Максимальный процент обрезки высоты изображения при использовании SafeCenterCrop</string>
-    <string name="safe_center_crop_max_cutoff_width">Safe Center Crop: макс. обрезка по ширине, %</string>
-    <string name="safe_center_crop_max_cutoff_width_desc">Максимальный процент обрезки ширины изображения при использовании SafeCenterCrop</string>
-    <string name="photo_transformation">Преобразование фото</string>
-    <string name="photo_transformation_desc">Преобразование фото</string>
     <string name="force_original_video">Принудительно оригинальное видео</string>
     <string name="force_original_video_desc">Воспроизводить оригинальное видео, даже если доступна транскодированная версия</string>
     <string name="dpad_seek_in_video">D-pad перематывает видео</string>

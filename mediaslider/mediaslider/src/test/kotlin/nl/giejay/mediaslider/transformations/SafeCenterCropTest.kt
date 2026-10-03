@@ -96,6 +96,38 @@ class SafeCenterCropTest {
         assertEquals(SafeCenterCrop.calculateCrop(4032, 3024, 1920, 1080, 20, 20), crop)
     }
 
+    @Test
+    fun fillAlwaysCropsFourThreeFully() {
+        val crop = SafeCenterCrop.calculateCrop(4000, 3000, 1920, 1080, 100, 100, emptyList(), allowWiden = false)
+        assertTrue(crop.isFullCrop)
+        assertEquals(2250, crop.height)
+        assertEquals(375, crop.y)
+    }
+
+    @Test
+    fun fillCentersOnFaceGroupWhenFacesDontFit() {
+        // faces at the very top and very bottom of a 4:3 photo: a 2250 high window can't hold both
+        val faces = listOf(FocusArea(0.4f, 0.0f, 0.5f, 0.1f), FocusArea(0.4f, 0.9f, 0.5f, 1.0f))
+        val crop = SafeCenterCrop.calculateCrop(4000, 3000, 1920, 1080, 100, 100, faces, allowWiden = false)
+        assertEquals(2250, crop.height)
+        assertEquals(600, crop.y) // group center 0.5 placed at 40% of the window
+    }
+
+    @Test
+    fun fillPlacesSingleFaceSlightlyAboveMiddle() {
+        val faces = listOf(FocusArea(0.45f, 0.70f, 0.55f, 0.80f))
+        val crop = SafeCenterCrop.calculateCrop(4000, 3000, 1920, 1080, 100, 100, faces, allowWiden = false)
+        assertEquals(2250, crop.height)
+        assertEquals(750, crop.y) // clamped to the bottom edge
+    }
+
+    @Test
+    fun halfStillWidensForFaces() {
+        val faces = listOf(FocusArea(0.0f, 0.4f, 0.1f, 0.5f), FocusArea(0.9f, 0.4f, 1.0f, 0.5f))
+        val crop = SafeCenterCrop.calculateCrop(3000, 3000, 960, 1080, 20, 20, faces, allowWiden = true)
+        assertEquals(3000, crop.width)
+    }
+
     private fun assertFaceInside(crop: SafeCenterCrop.Crop, face: FocusArea, width: Int, height: Int) {
         assertTrue(crop.x <= face.left * width && crop.x + crop.width >= face.right * width)
         assertTrue(crop.y <= face.top * height && crop.y + crop.height >= face.bottom * height)

@@ -29,10 +29,6 @@ import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_SHOW_DATE_TOP_LEFT
 import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_TYPE
 import nl.giejay.android.tv.immich.shared.prefs.SLIDER_ANIMATION_SPEED
 import nl.giejay.android.tv.immich.shared.prefs.SLIDER_FORCE_ORIGINAL_VIDEO
-import nl.giejay.android.tv.immich.shared.prefs.SLIDER_GLIDE_TRANSFORMATION
-import nl.giejay.android.tv.immich.shared.prefs.SLIDER_MAX_CUT_OFF_HEIGHT
-import nl.giejay.android.tv.immich.shared.prefs.SLIDER_MAX_CUT_OFF_WIDTH
-import nl.giejay.android.tv.immich.shared.prefs.SLIDER_MERGE_PORTRAIT_PHOTOS
 import nl.giejay.android.tv.immich.shared.prefs.SLIDER_ONLY_USE_THUMBNAILS
 import nl.giejay.android.tv.immich.shared.prefs.SLIDER_PAN_EFFECT
 import nl.giejay.android.tv.immich.shared.prefs.SLIDER_ZOOM_EFFECT
@@ -41,6 +37,8 @@ import nl.giejay.android.tv.immich.shared.util.Utils.pmap
 import nl.giejay.android.tv.immich.shared.util.toSliderItems
 import nl.giejay.android.tv.immich.slider.FavoriteService
 import nl.giejay.mediaslider.config.MediaSliderConfiguration
+import nl.giejay.mediaslider.transformations.GlideTransformations
+import nl.giejay.mediaslider.transformations.HALF_MAX_CUT_OFF
 import nl.giejay.mediaslider.util.LoadMore
 import nl.giejay.mediaslider.util.LoadMoreResult
 import timber.log.Timber
@@ -79,12 +77,12 @@ internal fun buildScreenSaverConfiguration(
         PreferenceManager.get(SCREENSAVER_INTERVAL),
         PreferenceManager.get(SLIDER_ONLY_USE_THUMBNAILS),
         PreferenceManager.get(SCREENSAVER_PLAY_SOUND),
-        assets.toSliderItems(keepOrder = false, mergePortrait = PreferenceManager.get(SLIDER_MERGE_PORTRAIT_PHOTOS)),
+        assets.toSliderItems(keepOrder = false, mergePortrait = true),
         loadMore,
         animationSpeedMillis = PreferenceManager.get(SLIDER_ANIMATION_SPEED),
-        maxCutOffHeight = PreferenceManager.get(SLIDER_MAX_CUT_OFF_HEIGHT),
-        maxCutOffWidth = PreferenceManager.get(SLIDER_MAX_CUT_OFF_WIDTH),
-        glideTransformation = PreferenceManager.get(SLIDER_GLIDE_TRANSFORMATION),
+        maxCutOffHeight = HALF_MAX_CUT_OFF,
+        maxCutOffWidth = HALF_MAX_CUT_OFF,
+        glideTransformation = GlideTransformations.FILL,
         enableSlideAnimation = PreferenceManager.get(SCREENSAVER_ANIMATE_ASSET_SLIDE),
         gradiantOverlay = true,
         metaDataConfig = PreferenceManager.getAllMetaData(MetaDataScreen.SCREENSAVER),
@@ -186,7 +184,7 @@ class ScreenSaverAssetLoader(
             },
             { response ->
                 LoadMoreResult(
-                    response.assets.toSliderItems(false, PreferenceManager.get(SLIDER_MERGE_PORTRAIT_PHOTOS)),
+                    response.assets.toSliderItems(false, mergePortrait = true),
                     response.canLoadMore
                 )
             }

@@ -21,7 +21,7 @@ fun List<Asset>.toSliderItems(keepOrder: Boolean, mergePortrait: Boolean): List<
     if (!keepOrder) {
         val portraits = this.filter { it.isPortraitImage() }
         val queue = portraits.toMutableList()
-        val portraitSliders = mutableListOf<SliderItemViewHolder>()
+        val portraitSliders = mutableListOf<Pair<Asset, Asset?>>()
 
         while (queue.isNotEmpty()) {
             val first = queue.removeAt(0)
@@ -48,15 +48,17 @@ fun List<Asset>.toSliderItems(keepOrder: Boolean, mergePortrait: Boolean): List<
             } else null // no people or date info, or simply no match with the first, just add a random one next to it
 
             if (second != null) {
-                portraitSliders.add(SliderItemViewHolder(first.toSliderItem(), second.toSliderItem()))
+                portraitSliders.add(first to second)
                 queue.remove(second)
             } else {
-                portraitSliders.add(SliderItemViewHolder(first.toSliderItem(), queue.removeFirstOrNull()?.toSliderItem()))
+                portraitSliders.add(first to queue.removeFirstOrNull())
             }
         }
 
         val landscapeItems = this - portraits.toSet()
-        return (landscapeItems.map { SliderItemViewHolder(it.toSliderItem()) } + portraitSliders).shuffled()
+        val pairs = dropUnpairedPortrait(landscapeItems, portraitSliders)
+            .map { (left, right) -> SliderItemViewHolder(left.toSliderItem(), right?.toSliderItem()) }
+        return (landscapeItems.map { SliderItemViewHolder(it.toSliderItem()) } + pairs).shuffled()
     }
 
     val queue = this.toMutableList()
@@ -132,14 +134,30 @@ internal fun formatAssetDate(date: Date): String {
     return SimpleDateFormat(formatString, locale).format(date)
 }
 
+/**
+ * A photo that is shown as one half of a pair: portrait, square-ish (filling a 16:9 screen with a
+ * square would cut off almost half of it) and very tall photos.
+ */
 fun Asset.isPortraitImage(): Boolean {
     val aspectRatio = this.getAspectRatio()
-    return (this.exifInfo?.orientation == 6 || this.exifInfo?.orientation == 8 || (aspectRatio != null && aspectRatio > 0.56 && aspectRatio <= 1.1)) && this.type == SliderItemType.IMAGE.toString()
+    return (this.exifInfo?.orientation == 6 || this.exifInfo?.orientation == 8 || (aspectRatio != null && aspectRatio <= 1.1)) && this.type == SliderItemType.IMAGE.toString()
 }
 
+/** A wide panorama, which scrolls across the screen instead of being cropped. */
 fun Asset.isPanoramaImage(): Boolean {
     val aspectRatio = this.getAspectRatio()
-    return (aspectRatio != null && (aspectRatio <= 0.56 || aspectRatio > 2.0)) && this.type == SliderItemType.IMAGE.toString()
+    return (aspectRatio != null && aspectRatio > 2.0) && this.type == SliderItemType.IMAGE.toString()
+}
+
+/**
+ * Portrait photos are only shown in pairs, so an unpaired one is dropped, unless nothing else
+ * would be left to show (e.g. an album with a single portrait photo).
+ */
+internal fun <T> dropUnpairedPortrait(singles: List<T>, pairs: List<Pair<T, T?>>): List<Pair<T, T?>> {
+    if (singles.isEmpty() && pairs.size == 1) {
+        return pairs
+    }
+    return pairs.filter { it.second != null }
 }
 
 fun Asset.getAspectRatio(): Double? {

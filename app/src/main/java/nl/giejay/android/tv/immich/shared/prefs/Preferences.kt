@@ -21,7 +21,6 @@ import nl.giejay.android.tv.immich.album.AlbumFragmentDirections
 import nl.giejay.android.tv.immich.album.SelectionType
 import nl.giejay.android.tv.immich.screensaver.ScreenSaverType
 import nl.giejay.android.tv.immich.security.ApiKeyCipher
-import nl.giejay.mediaslider.transformations.GlideTransformations
 
 // general
 data object DISABLE_SSL_VERIFICATION : BooleanPref(false,
@@ -233,28 +232,6 @@ data object SLIDER_ONLY_USE_THUMBNAILS : BooleanPref(true,
     ImmichApplication.appContext!!.getString(R.string.use_hd_thumbnails),
     ImmichApplication.appContext!!.getString(R.string.use_hd_thumbnails_text))
 
-data object SLIDER_MERGE_PORTRAIT_PHOTOS : BooleanPref(true,
-    ImmichApplication.appContext!!.getString(R.string.merge_portrait_photos),
-    ImmichApplication.appContext!!.getString(R.string.merge_portrait_photos_desc))
-
-data object SLIDER_MAX_CUT_OFF_WIDTH : IntSeekbarPref(20,
-    ImmichApplication.appContext!!.getString(R.string.safe_center_crop_max_cutoff_width),
-    ImmichApplication.appContext!!.getString(R.string.safe_center_crop_max_cutoff_width_desc))
-
-data object SLIDER_MAX_CUT_OFF_HEIGHT : IntSeekbarPref(20,
-    ImmichApplication.appContext!!.getString(R.string.safe_center_crop_max_cutoff_height),
-    ImmichApplication.appContext!!.getString(R.string.safe_center_crop_max_cutoff_height_desc))
-
-data object SLIDER_GLIDE_TRANSFORMATION : EnumPref<GlideTransformations>(GlideTransformations.CENTER_INSIDE,
-    ImmichApplication.appContext!!.getString(R.string.photo_transformation),
-    ImmichApplication.appContext!!.getString(R.string.photo_transformation_desc),
-    R.array.glide_transformation_labels,
-    R.array.glide_transformation_keys) {
-    override fun fromPrefValue(prefValue: String): GlideTransformations {
-        return GlideTransformations.valueOfSafe(prefValue, defaultValue)
-    }
-}
-
 data object SLIDER_ZOOM_SCROLL_PANORAMAS : BooleanPref(false,
     ImmichApplication.appContext!!.getString(R.string.zoom_scroll_panoramas),
     ImmichApplication.appContext!!.getString(R.string.zoom_scroll_panoramas_desc))
@@ -355,10 +332,6 @@ data object ScreensaverPrefScreen : PrefScreen(ImmichApplication.appContext!!.ge
             SCREENSAVER_INTERVAL,
             SCREENSAVER_ANIMATE_ASSET_SLIDE,
             SLIDER_ANIMATION_SPEED,
-            SLIDER_MERGE_PORTRAIT_PHOTOS,
-            SLIDER_GLIDE_TRANSFORMATION,
-            SLIDER_MAX_CUT_OFF_WIDTH,
-            SLIDER_MAX_CUT_OFF_HEIGHT,
             SLIDER_ZOOM_SCROLL_PANORAMAS,
             SLIDER_ZOOM_EFFECT,
             SLIDER_PAN_EFFECT)),

@@ -151,14 +151,6 @@
     <string name="show_city_desc">Afficher la ville de l’élément dans le diaporama</string>
     <string name="customize_metadata_viewer">Personnaliser les métadonnées</string>
     <string name="configure_metadata_viewer">Configurer ce qui doit être affiché dans le visualiseur</string>
-    <string name="merge_portrait_photos">Fusionner les photos en portrait</string>
-    <string name="merge_portrait_photos_desc">Afficher deux photos en portrait côte à côte</string>
-    <string name="safe_center_crop_max_cutoff_height">Hauteur de coupe max. du recadrage centré sécurisé %</string>
-    <string name="safe_center_crop_max_cutoff_height_desc">Pourcentage maximal de hauteur d’image à couper lors de l’utilisation de SafeCenterCrop</string>
-    <string name="safe_center_crop_max_cutoff_width">Largeur de coupe max. du recadrage centré sécurisé %</string>
-    <string name="safe_center_crop_max_cutoff_width_desc">Pourcentage maximal de largeur d’image à couper lors de l’utilisation de SafeCenterCrop</string>
-    <string name="photo_transformation">Transformation de la photo</string>
-    <string name="photo_transformation_desc">Transformation de la photo</string>
     <string name="force_original_video">Forcer la vidéo originale</string>
     <string name="force_original_video_desc">Lire la vidéo originale, même lorsqu’un transcodage est disponible</string>
     <string name="dpad_seek_in_video">D-pad : déplacement dans la vidéo</string>

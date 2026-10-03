@@ -151,14 +151,6 @@
     <string name="show_city_desc">Show city of asset in slideshow</string>
     <string name="customize_metadata_viewer">Customize metadata</string>
     <string name="configure_metadata_viewer">Configure what to show in viewer</string>
-    <string name="merge_portrait_photos">Merge portrait photos</string>
-    <string name="merge_portrait_photos_desc">Show two portrait photos next to each other</string>
-    <string name="safe_center_crop_max_cutoff_height">Safe Center Crop max cutoff height %</string>
-    <string name="safe_center_crop_max_cutoff_height_desc">Maximum percentage to cut off image height if using SafeCenterCrop</string>
-    <string name="safe_center_crop_max_cutoff_width">Safe Center Crop max cutoff width %</string>
-    <string name="safe_center_crop_max_cutoff_width_desc">Maximum percentage to cut off image width if using SafeCenterCrop</string>
-    <string name="photo_transformation">Photo transformation</string>
-    <string name="photo_transformation_desc">Photo transformation</string>
     <string name="force_original_video">Force original video</string>
     <string name="force_original_video_desc">Play original video, even when transcode is available</string>
     <string name="dpad_seek_in_video">D-pad seeks in video</string>
