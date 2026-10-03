@@ -12,7 +12,6 @@ import nl.giejay.mediaslider.view.MediaSliderController
 /**
  * Remote / D-pad playback controls that stay out of [MediaSliderController]:
  * - Video FF/RW: tap (~10s) vs hold (smooth scrub); edge seek → next/prev asset
- * - Opt-in D-pad Left/Right seek in video ([nl.giejay.mediaslider.config.MediaSliderConfiguration.dpadSeeksInVideo])
  * - Photo FF/RW → next/prev asset
  * - Photo Play/Pause → toggle slideshow
  * - Video Play/Pause → play/pause current player
@@ -94,36 +93,13 @@ class MediaRemoteControlsKeyEventPlugin : SliderKeyEventPlugin {
             }
         }
 
-        if (itemType == SliderItemType.VIDEO &&
-            state.config.dpadSeeksInVideo &&
-            !state.isControllerVisible
-        ) {
-            when (event.keyCode) {
-                KeyEvent.KEYCODE_DPAD_RIGHT ->
-                    return if (onVideoSeekKeyDown(controller, forward = true, isRepeat = event.repeatCount > 0)) {
-                        SliderKeyEventResult.HANDLED_CONSUME
-                    } else {
-                        SliderKeyEventResult.UNHANDLED
-                    }
-                KeyEvent.KEYCODE_DPAD_LEFT ->
-                    return if (onVideoSeekKeyDown(controller, forward = false, isRepeat = event.repeatCount > 0)) {
-                        SliderKeyEventResult.HANDLED_CONSUME
-                    } else {
-                        SliderKeyEventResult.UNHANDLED
-                    }
-            }
-        }
-
         return SliderKeyEventResult.UNHANDLED
     }
 
     override fun onKeyUp(event: KeyEvent, state: SliderKeyEventState): SliderKeyEventResult {
         activeController = state.controller
         val itemType = state.currentItemType
-        val isSeekKey = isRemoteSeekForward(event.keyCode) || isRemoteSeekRewind(event.keyCode) ||
-            (state.config.dpadSeeksInVideo &&
-                itemType == SliderItemType.VIDEO &&
-                (event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT || event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT))
+        val isSeekKey = isRemoteSeekForward(event.keyCode) || isRemoteSeekRewind(event.keyCode)
         if (!isSeekKey) return SliderKeyEventResult.UNHANDLED
         return if (onSeekKeyUp(state.controller)) {
             SliderKeyEventResult.HANDLED_CONSUME

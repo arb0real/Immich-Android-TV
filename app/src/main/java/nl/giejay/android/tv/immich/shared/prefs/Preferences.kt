@@ -271,10 +271,6 @@ data object SLIDER_FORCE_ORIGINAL_VIDEO : BooleanPref(false,
     ImmichApplication.appContext!!.getString(R.string.force_original_video),
     ImmichApplication.appContext!!.getString(R.string.force_original_video_desc))
 
-data object SLIDER_DPAD_SEEK_IN_VIDEO : BooleanPref(false,
-    ImmichApplication.appContext!!.getString(R.string.dpad_seek_in_video),
-    ImmichApplication.appContext!!.getString(R.string.dpad_seek_in_video_desc))
-
 data object SLIDER_LOAD_EDITED_PHOTO : BooleanPref(false,
     ImmichApplication.appContext!!.getString(R.string.load_edited_photo),
     ImmichApplication.appContext!!.getString(R.string.load_edited_photo_desc))
@@ -369,8 +365,7 @@ data object ScreensaverPrefScreen : PrefScreen(ImmichApplication.appContext!!.ge
         PrefCategory(ImmichApplication.appContext!!.getString(R.string.category_videos), listOf(
             SCREENSAVER_INCLUDE_VIDEOS,
             SCREENSAVER_PLAY_SOUND,
-            SLIDER_FORCE_ORIGINAL_VIDEO,
-            SLIDER_DPAD_SEEK_IN_VIDEO)),
+            SLIDER_FORCE_ORIGINAL_VIDEO)),
         PrefCategory(ImmichApplication.appContext!!.getString(R.string.category_info), listOf(
             SCREENSAVER_SHOW_DATE_TOP_LEFT,
             SCREENSAVER_METADATA_CUSTOMIZER)),

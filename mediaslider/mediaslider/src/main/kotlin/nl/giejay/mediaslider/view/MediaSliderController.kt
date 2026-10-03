@@ -125,6 +125,9 @@ class MediaSliderController(
     // Slideshow
     // -------------------------------------------------------------------------
 
+    /** Called when Up is pressed: shows or hides the debug info. */
+    var onToggleDebug: (() -> Unit)? = null
+
     fun toggleSlideshow(showPlayIndicator: Boolean) {
         slideShowPlaying = !slideShowPlaying
         val itemType = currentItemTypeOrNull()
@@ -396,6 +399,29 @@ class MediaSliderController(
                 return true
             }
 
+            val action = slideshowKeyAction(event.keyCode, isControllerVisible)
+            Timber.i("Key %s -> %s", KeyEvent.keyCodeToString(event.keyCode), action)
+            when (action) {
+                SlideshowKeyAction.TOGGLE_PAUSE -> if (itemType == SliderItemType.IMAGE) {
+                    toggleSlideshow(true)
+                    return true
+                }
+                SlideshowKeyAction.NEXT -> {
+                    if (slideShowPlaying) skipToNextAndRestartTimer() else goToNextAsset()
+                    return true
+                }
+                SlideshowKeyAction.PREVIOUS -> {
+                    if (slideShowPlaying) skipToPreviousAndRestartTimer() else goToPreviousAsset()
+                    return true
+                }
+                SlideshowKeyAction.TOGGLE_DEBUG -> {
+                    onToggleDebug?.invoke()
+                    return true
+                }
+                SlideshowKeyAction.IGNORE -> return true
+                SlideshowKeyAction.DEFAULT -> Unit
+            }
+
             if (context is MediaSliderListener && (context as MediaSliderListener).onButtonPressed(event)) {
                 return false
             } else if (event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER
@@ -417,18 +443,6 @@ class MediaSliderController(
             } else if (event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN && !isControllerVisible) {
                 // Down-arrow on a video opens the unified controller.
                 if (toggleOverlayControls()) return true
-                return superDispatch()
-            } else if (slideShowPlaying && itemType == SliderItemType.IMAGE) {
-                // Controller overlay is up: D-pad must move focus, not pause / skip slides.
-                if (isControllerVisible) {
-                    return superDispatch()
-                }
-                if (event.keyCode != KeyEvent.KEYCODE_DPAD_RIGHT) {
-                    toggleSlideshow(true)
-                } else {
-                    skipToNextAndRestartTimer()
-                    return false
-                }
                 return superDispatch()
             } else if (event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
                 if (isControllerVisible) {

@@ -24,18 +24,29 @@ import nl.giejay.mediaslider.view.MediaSliderView
 import timber.log.Timber
 
 /**
- * The screensaver has no interactive controls, so the preview must not have any either: BACK
- * leaves the preview and the volume keys reach the system, every other key is swallowed before
- * [nl.giejay.mediaslider.view.MediaSliderController] can act on it.
+ * Behaves like the real screensaver: Select leaves the preview, BACK and the volume keys bubble up
+ * to the activity / system, every other key goes to the slider (Play/Pause, Left/Right, Up).
  */
 internal class ScreenSaverPreviewSliderView(context: Context) : MediaSliderView(context) {
+    var onExit: (() -> Unit)? = null
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean = when (event.keyCode) {
         KeyEvent.KEYCODE_BACK,
         KeyEvent.KEYCODE_VOLUME_UP,
         KeyEvent.KEYCODE_VOLUME_DOWN,
-        KeyEvent.KEYCODE_VOLUME_MUTE -> false // let it bubble up to the activity / system
+        KeyEvent.KEYCODE_VOLUME_MUTE -> false
 
-        else -> true // consumed here, never reaches the slider controller or the pager
+        KeyEvent.KEYCODE_DPAD_CENTER,
+        KeyEvent.KEYCODE_ENTER -> {
+            if (event.action == KeyEvent.ACTION_DOWN && !isControllerVisible()) {
+                onExit?.invoke()
+                true
+            } else {
+                super.dispatchKeyEvent(event)
+            }
+        }
+
+        else -> super.dispatchKeyEvent(event)
     }
 }
 
@@ -59,6 +70,7 @@ class ScreenSaverPreviewFragment : MediaSliderFragment(), ScreenSaverAssetLoader
             // The dream keeps the screen alive by itself. Without this the TV dims mid preview,
             // or the idle timeout starts the real screensaver on top of it.
             it.keepScreenOn = true
+            it.onExit = { exitScreenSaver() }
             sliderView = it
         }
     }
