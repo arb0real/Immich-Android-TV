@@ -23,14 +23,6 @@ class SettingsDialogFragment : DialogFragment() {
         val settingsType = args.settingsType
         val v: View = inflater.inflate(R.layout.fragment_dialog, container, false)
         val fragment = when (settingsType) {
-            "album_details" -> {
-                val frag = AlbumDetailsSettingsFragment()
-                frag.arguments = requireArguments()
-                frag
-            }
-            "generic_asset_settings" -> {
-                GenericAssetsSettingsFragment()
-            }
             "meta_data_item" -> {
                 // todo refactor this, make MetaDataItemCustomizerFragment a child of SettingsDialogFragment and include it in the navGraph
                 val frag = MetaDataItemCustomizerFragment()

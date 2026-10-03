@@ -9,15 +9,9 @@ import nl.giejay.android.tv.immich.api.model.Album
 import nl.giejay.android.tv.immich.api.model.Asset
 import nl.giejay.android.tv.immich.api.model.AssetFace
 import nl.giejay.android.tv.immich.api.model.AssetResponse
-import nl.giejay.android.tv.immich.api.model.Folder
-import nl.giejay.android.tv.immich.api.model.Memory
-import nl.giejay.android.tv.immich.api.model.Person
 import nl.giejay.android.tv.immich.api.model.SearchRequest
 import nl.giejay.android.tv.immich.api.model.UpdateAssetRequest
 import nl.giejay.android.tv.immich.api.model.SearchResponse
-import nl.giejay.android.tv.immich.api.model.TimeBucketSummary
-import nl.giejay.android.tv.immich.api.model.TimelineAsset
-import nl.giejay.android.tv.immich.api.model.toTimelineAssets
 import nl.giejay.android.tv.immich.api.service.ApiService
 import nl.giejay.android.tv.immich.api.util.ApiUtil.executeAPICall
 import nl.giejay.android.tv.immich.shared.prefs.API_KEY
@@ -27,7 +21,6 @@ import nl.giejay.android.tv.immich.shared.prefs.DISABLE_SSL_VERIFICATION
 import nl.giejay.android.tv.immich.shared.prefs.EXCLUDE_ASSETS_IN_ALBUM
 import nl.giejay.android.tv.immich.shared.prefs.PreferenceManager
 import nl.giejay.android.tv.immich.shared.prefs.RECENT_ASSETS_MONTHS_BACK
-import nl.giejay.android.tv.immich.shared.prefs.SHOW_PARTNER_PHOTOS_IN_TIMELINE
 import nl.giejay.android.tv.immich.shared.prefs.SIMILAR_ASSETS_PERIOD_DAYS
 import nl.giejay.android.tv.immich.shared.prefs.SIMILAR_ASSETS_YEARS_BACK
 import nl.giejay.android.tv.immich.shared.util.Utils.pmap
@@ -80,13 +73,6 @@ internal fun buildListAssetsSearchRequest(
     visibility = if (albumIds.isEmpty()) "timeline" else null
 )
 
-// internal so app/src/test can call it directly without instantiating ApiClient/Retrofit.
-// Server default for withPartners is false/omitted, so only send true when the user opted in -
-// issue #157: partner-shared photos never showed up in the Timeline because this was never wired up.
-internal fun resolveWithPartners(showPartnerPhotosInTimeline: Boolean): Boolean? {
-    return if (showPartnerPhotosInTimeline) true else null
-}
-
 internal fun SearchResponse.toAssetResponse(): AssetResponse =
     AssetResponse(assets.items, assets.nextPage != null)
 
@@ -124,10 +110,6 @@ class ApiClient(private val config: ApiClientConfig) {
 
     suspend fun listAlbums(assetId: Option<String> = None): Either<String, List<Album>> {
         return executeAPICall(200) { service.listAlbums(assetId.getOrNull()) }
-    }
-
-    suspend fun listPeople(): Either<String, List<Person>> {
-        return executeAPICall(200) { service.listPeople() }.map { response -> response.people.filter { !it.name.isNullOrBlank() } }
     }
 
     suspend fun listAssetsFromAlbum(albumIds: List<String>,
@@ -230,41 +212,6 @@ class ApiClient(private val config: ApiClientConfig) {
         asset.tags?.none { t -> t.name == "exclude_immich_tv" } ?: true
     }
 
-    suspend fun listFolders(): Either<String, Folder> {
-        return executeAPICall(200) {
-            service.getUniquePaths()
-        }.map { paths ->
-            return Either.Right(createRootFolder(Folder("", mutableListOf(), null), paths))
-        }
-    }
-
-    private fun createRootFolder(parent: Folder, paths: List<String>): Folder {
-        paths.forEach { path ->
-            val directories = path.split("/")
-            createFolders(directories, parent)
-        }
-        return parent
-    }
-
-    private fun createFolders(paths: List<String>, currentParent: Folder): Folder {
-        if (paths.isEmpty()) {
-            return currentParent
-        }
-        val createdChild = Folder(paths.first(), mutableListOf(), currentParent)
-        val alreadyOwnedChild = currentParent.hasPath(paths.first())
-        if (alreadyOwnedChild != null) {
-            return createFolders(paths.drop(1), alreadyOwnedChild)
-        }
-        currentParent.children.add(createdChild)
-        return createFolders(paths.drop(1), createdChild)
-    }
-
-    suspend fun listAssetsForFolder(folder: String): Either<String, List<Asset>> {
-        return executeAPICall(200) {
-            service.getAssetsForPath(folder)
-        }.map { it.filter(excludeByTag()) }
-    }
-
     suspend fun getAsset(id: String): Either<String, Asset> {
         return executeAPICall(200) { service.getAsset(id) }
     }
@@ -277,37 +224,5 @@ class ApiClient(private val config: ApiClientConfig) {
         return executeAPICall(200) {
             service.updateAsset(id, UpdateAssetRequest(isFavorite))
         }
-    }
-
-    suspend fun getTimeBuckets(): Either<String, List<TimeBucketSummary>> =
-        executeAPICall(200) {
-            service.getTimeBuckets(withPartners = resolveWithPartners(PreferenceManager.get(SHOW_PARTNER_PHOTOS_IN_TIMELINE)))
-        }
-
-    /**
-     * Fetches all assets for a month bucket.
-     *
-     * V1 gap: [excludeByTag] / EXCLUDE_ASSETS_IN_ALBUM cannot apply here — bucket responses
-     * omit tags and album membership. Filtering those requires a follow-up ID set cross-check.
-     */
-    suspend fun getTimeBucket(timeBucket: String): Either<String, List<TimelineAsset>> =
-        executeAPICall(200) {
-            service.getTimeBucket(timeBucket, withPartners = resolveWithPartners(PreferenceManager.get(SHOW_PARTNER_PHOTOS_IN_TIMELINE)))
-        }.map { it.toTimelineAssets() }
-
-    /** "On this day" style memories for the current moment (server filters by day-of-year). */
-    suspend fun getMemories(): Either<String, List<Memory>> {
-        val date = LocalDate.now().toString()
-        return executeAPICall(200) { service.getMemories(date) }.fold(
-            { error ->
-                if (error.contains("(400)")) {
-                    val isoDate = OffsetDateTime.now().format(dateTimeFormatter)
-                    executeAPICall(200) { service.getMemories(isoDate) }
-                } else {
-                    Either.Left(error)
-                }
-            },
-            { Either.Right(it) }
-        )
     }
 }

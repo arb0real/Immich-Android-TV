@@ -19,7 +19,6 @@ import nl.giejay.android.tv.immich.ImmichApplication
 import nl.giejay.android.tv.immich.R
 import nl.giejay.android.tv.immich.album.AlbumFragmentDirections
 import nl.giejay.android.tv.immich.album.SelectionType
-import nl.giejay.android.tv.immich.homescreenchannels.HomeScreenChannelManager
 import nl.giejay.android.tv.immich.screensaver.ScreenSaverType
 import nl.giejay.android.tv.immich.security.ApiKeyCipher
 import nl.giejay.mediaslider.transformations.GlideTransformations
@@ -203,40 +202,7 @@ data object SCREENSAVER_TYPE : EnumByTitlePref<ScreenSaverType>(ScreenSaverType.
     }
 }
 
-// home screen channels
-data object ENABLE_HOME_SCREEN_CHANNELS : BooleanPref(true,
-    ImmichApplication.appContext!!.getString(R.string.enable_home_screen_channels),
-    ImmichApplication.appContext!!.getString(R.string.enable_home_screen_channels_desc))
-
-data object CHANNEL_ALBUMS : StringSetPref(mutableSetOf(),
-    ImmichApplication.appContext!!.getString(R.string.set_albums_home_screen_channels),
-    ImmichApplication.appContext!!.getString(R.string.set_albums_home_screen_channels_desc)) {
-    override fun onClick(context: Context, controller: NavController): Boolean {
-        controller.navigate(
-            AlbumFragmentDirections.actionGlobalAlbumFragment(
-                true,
-                SelectionType.SET_CHANNEL_ALBUMS.toString(),
-                "home_screen_channels"
-            )
-        )
-        return true
-    }
-}
-
-data object CHANNEL_REFRESH_NOW : ActionPref(null, ImmichApplication.appContext!!.getString(R.string.home_screen_channels_refresh_now),
-    ImmichApplication.appContext!!.getString(R.string.home_screen_channels_refresh_now_desc),
-    { _, _ ->
-        HomeScreenChannelManager.scheduleRefresh("manual")
-        true
-    })
-
 // slider/viewer
-data object SLIDER_INTERVAL : IntListPref(6,
-    ImmichApplication.appContext!!.getString(R.string.interval_slideshow),
-    ImmichApplication.appContext!!.getString(R.string.interval_slideshow_desc),
-    R.array.interval_titles,
-    R.array.interval_values)
-
 data object SLIDER_ANIMATION_SPEED : IntListPref(0,
     ImmichApplication.appContext!!.getString(R.string.slide_animation_speed_ms),
     ImmichApplication.appContext!!.getString(R.string.slide_animation_speed_desc),
@@ -262,15 +228,6 @@ data object SLIDER_SHOW_DATE_TOP_LEFT : BooleanPref(true,
 data object SLIDER_SHOW_CITY : BooleanPref(true,
     ImmichApplication.appContext!!.getString(R.string.show_city),
     ImmichApplication.appContext!!.getString(R.string.show_city_desc))
-
-data object SLIDER_METADATA_CUSTOMIZER : ActionPref(null, ImmichApplication.appContext!!.getString(R.string.customize_metadata_viewer),
-    ImmichApplication.appContext!!.getString(R.string.configure_metadata_viewer),
-    { _, navController ->
-        navController.navigate(
-            AlbumFragmentDirections.actionGlobalToSettingsDialog("meta_data_customizer", screen = MetaDataScreen.VIEWER, fullscreen = true)
-        )
-        true
-    })
 
 data object SLIDER_ONLY_USE_THUMBNAILS : BooleanPref(true,
     ImmichApplication.appContext!!.getString(R.string.use_hd_thumbnails),
@@ -322,11 +279,6 @@ data object SLIDER_LOAD_EDITED_PHOTO : BooleanPref(false,
     ImmichApplication.appContext!!.getString(R.string.load_edited_photo),
     ImmichApplication.appContext!!.getString(R.string.load_edited_photo_desc))
 
-// timeline
-data object SHOW_PARTNER_PHOTOS_IN_TIMELINE : BooleanPref(false,
-    ImmichApplication.appContext!!.getString(R.string.show_partner_photos_in_timeline),
-    ImmichApplication.appContext!!.getString(R.string.show_partner_photos_in_timeline_desc))
-
 // other
 data object ALBUMS_SORTING : EnumByTitlePref<AlbumsOrder>(AlbumsOrder.LAST_UPDATED,
     ImmichApplication.appContext!!.getString(R.string.albums),
@@ -341,142 +293,10 @@ data object ALBUMS_SORTING : EnumByTitlePref<AlbumsOrder>(AlbumsOrder.LAST_UPDAT
     }
 }
 
-data object PHOTOS_SORTING : EnumByTitlePref<PhotosOrder>(PhotosOrder.OLDEST_NEWEST,
-    ImmichApplication.appContext!!.getString(R.string.photos_in_albums),
-    ImmichApplication.appContext!!.getString(R.string.photos_in_albums_desc_inside)) {
-    override fun fromPrefValue(prefValue: String): PhotosOrder {
-        return PhotosOrder.valueOfSafe(prefValue, defaultValue)
-    }
-
-    override fun getEnumEntries(): Array<PhotosOrder> {
-        return PhotosOrder.entries.toTypedArray()
-    }
-}
-
-data class PHOTOS_SORTING_FOR_SPECIFIC_ALBUM(val albumId: String, val albumName: String) : EnumByTitlePref<PhotosOrder>(PreferenceManager.get(
-    PHOTOS_SORTING),
-    ImmichApplication.appContext!!.getString(R.string.order),
-    ImmichApplication.appContext!!.getString(R.string.photos_sorting_text)) {
-    override fun fromPrefValue(prefValue: String): PhotosOrder {
-        return PhotosOrder.valueOfSafe(prefValue, defaultValue)
-    }
-
-    override fun getEnumEntries(): Array<PhotosOrder> {
-        return PhotosOrder.entries.toTypedArray()
-    }
-
-    override fun key(): String {
-        return "photos_sorting_${albumId}"
-    }
-
-    override fun createPreference(context: Context): ListPreference {
-        val createPref = super.createPreference(context)
-        createPref.summary = PreferenceManager.get(this).getTitle()
-        return createPref
-    }
-}
-
-data class FILTER_CONTENT_TYPE_FOR_SPECIFIC_ALBUM(val albumId: String, val albumName: String) : EnumByTitlePref<ContentType>(ContentType.ALL,
-    ImmichApplication.appContext!!.getString(R.string.content_type),
-    ImmichApplication.appContext!!.getString(R.string.filter_by_content_type)) {
-
-    override fun fromPrefValue(prefValue: String): ContentType {
-        return ContentType.valueOf(prefValue)
-    }
-
-    override fun getEnumEntries(): Array<ContentType> {
-        return ContentType.entries.toTypedArray()
-    }
-
-    override fun key(): String {
-        return "filter_content_type_${albumId}"
-    }
-
-    override fun createPreference(context: Context): ListPreference {
-        val createPref = super.createPreference(context)
-        createPref.summary = PreferenceManager.get(this).getTitle()
-        return createPref
-    }
-}
-
-object FILTER_CONTENT_TYPE : EnumByTitlePref<ContentType>(ContentType.ALL,
-    ImmichApplication.appContext!!.getString(R.string.content_type),
-    ImmichApplication.appContext!!.getString(R.string.filter_by_content_type)) {
-
-    override fun fromPrefValue(prefValue: String): ContentType {
-        return ContentType.valueOf(prefValue)
-    }
-
-    override fun getEnumEntries(): Array<ContentType> {
-        return ContentType.entries.toTypedArray()
-    }
-
-    override fun key(): String {
-        return "filter_content_type"
-    }
-
-    override fun createPreference(context: Context): ListPreference {
-        val createPref = super.createPreference(context)
-        createPref.summary = PreferenceManager.get(this).getTitle()
-        return createPref
-    }
-}
-
-
-data object ALL_ASSETS_SORTING : EnumByTitlePref<PhotosOrder>(PhotosOrder.NEWEST_OLDEST,
-    ImmichApplication.appContext!!.getString(R.string.assets_outside_albums),
-    ImmichApplication.appContext!!.getString(R.string.assets_outside_albums_desc)) {
-    override fun fromPrefValue(prefValue: String): PhotosOrder {
-        return PhotosOrder.valueOfSafe(prefValue, defaultValue)
-    }
-
-    override fun getEnumEntries(): Array<PhotosOrder> {
-        return PhotosOrder.entries.toTypedArray()
-    }
-}
-
 // other
 data object DEBUG_MODE : BooleanPref(false,
     ImmichApplication.appContext!!.getString(R.string.enable_debug_mode),
     ImmichApplication.appContext!!.getString(R.string.enable_debug_mode_desc))
-
-data object LOAD_BACKGROUND_IMAGE : BooleanPref(true,
-    ImmichApplication.appContext!!.getString(R.string.load_selected_item_as_background),
-    ImmichApplication.appContext!!.getString(R.string.load_selected_item_as_background_desc))
-
-data object HIDDEN_HOME_ITEMS : StringSetPref(emptySet(), "", "")
-
-data object USER_ID : ActionPref(null, ImmichApplication.appContext!!.getString(R.string.user_id),
-    ImmichApplication.appContext!!.getString(R.string.user_id_desc),
-    { context, _ ->
-        val userId = PreferenceManager.get(USER_ID)
-        if (userId.isNotEmpty()) {
-            val layoutInflater = LayoutInflater.from(context)
-            val view = layoutInflater.inflate(R.layout.dialog_user_id_qr, null)
-            val qrImageView = view.findViewById<ImageView>(R.id.qrCode)
-            val userIdTextView = view.findViewById<TextView>(R.id.userIdText)
-
-            userIdTextView.text = userId
-            val data = QrData.Text(userId)
-            qrImageView.setImageDrawable(QrCodeDrawable(data))
-
-            AlertDialog.Builder(context)
-                .setView(view)
-                .setPositiveButton(R.string.close) { dialog, _ -> dialog.dismiss() }
-                .show()
-        }
-        true
-    }) {
-    override fun key() = "user_id"
-
-    override fun getValue(sharedPreferences: SharedPreferences): String {
-        return sharedPreferences.getString(key(), "") ?: ""
-    }
-
-    override fun save(sharedPreferences: SharedPreferences, value: String) {
-        sharedPreferences.edit().putString(key(), value).apply()
-    }
-}
 
 // seasonal/random/recents
 data object SIMILAR_ASSETS_YEARS_BACK : IntListPref(10,
@@ -505,161 +325,58 @@ data object EXCLUDE_ASSETS_IN_ALBUM : StringSetPref(emptySet(),
             AlbumFragmentDirections.actionGlobalAlbumFragment(
                 true,
                 SelectionType.EXCLUDED_ALBUMS.toString(),
-                "view_content"
+                "screensaver"
             )
         )
         return true
     }
 }
 
-// Building the view
-data object ViewSlideshowDisplayPrefScreen : PrefScreen(ImmichApplication.appContext!!.getString(R.string.display), "view_slideshow_display",
-    listOf(
-        PrefCategory("", listOf(
-            SLIDER_ONLY_USE_THUMBNAILS,
-            SLIDER_FORCE_ORIGINAL_VIDEO,
-            SLIDER_DPAD_SEEK_IN_VIDEO,
-            SLIDER_LOAD_EDITED_PHOTO,
-            SLIDER_MERGE_PORTRAIT_PHOTOS,
-            SLIDER_GLIDE_TRANSFORMATION
-        ))
-    )
-)
 
-data object ViewSlideshowEffectsPrefScreen : PrefScreen(ImmichApplication.appContext!!.getString(R.string.effects), "view_slideshow_effects",
-    listOf(
-        PrefCategory("", listOf(
-            SLIDER_ZOOM_SCROLL_PANORAMAS,
-            SLIDER_ZOOM_EFFECT,
-            SLIDER_PAN_EFFECT,
-            SLIDER_MAX_CUT_OFF_WIDTH,
-            SLIDER_MAX_CUT_OFF_HEIGHT
-        ))
-    )
-)
-
-data object ViewSlideshowPrefScreen : PrefScreen(ImmichApplication.appContext!!.getString(R.string.slideshow), "view_slideshow",
-    listOf(
-        PrefCategory("", listOf(
-            ActionPref("view_slideshow_display", ImmichApplication.appContext!!.getString(R.string.display), ImmichApplication.appContext!!.getString(R.string.display_desc)) { _, navController ->
-                navController.navigate(AlbumFragmentDirections.actionGlobalToSettingsDialog("view_slideshow_display"))
-                true
-            },
-            ActionPref("view_slideshow_effects", ImmichApplication.appContext!!.getString(R.string.effects), ImmichApplication.appContext!!.getString(R.string.effects_desc)) { _, navController ->
-                navController.navigate(AlbumFragmentDirections.actionGlobalToSettingsDialog("view_slideshow_effects"))
-                true
-            },
-            SLIDER_INTERVAL,
-            SLIDER_ANIMATION_SPEED,
-            SLIDER_SHOW_DATE_TOP_LEFT,
-            SLIDER_METADATA_CUSTOMIZER
-        ))
-    )
-)
-
-data object ViewContentPrefScreen : PrefScreen(ImmichApplication.appContext!!.getString(R.string.content), "view_content",
-    listOf(
-        PrefCategory("", listOf(
-            SIMILAR_ASSETS_YEARS_BACK,
-            SIMILAR_ASSETS_PERIOD_DAYS,
-            RECENT_ASSETS_MONTHS_BACK,
-            EXCLUDE_ASSETS_IN_ALBUM,
-            SHOW_PARTNER_PHOTOS_IN_TIMELINE
-        ))
-    )
-)
-
-data object ViewGeneralPrefScreen : PrefScreen(ImmichApplication.appContext!!.getString(R.string.general), "view_general",
-    listOf(
-        PrefCategory("", listOf(
-            LOAD_BACKGROUND_IMAGE
-        ))
-    )
-)
-
-data object ViewPrefScreen : PrefScreen(ImmichApplication.appContext!!.getString(R.string.view_settings), "view",
-    listOf(
-        PrefCategory("",
-            listOf(
-                ActionPref("view_general", ImmichApplication.appContext!!.getString(R.string.general), ImmichApplication.appContext!!.getString(R.string.general_desc)) { _, navController ->
-                    navController.navigate(AlbumFragmentDirections.actionGlobalToSettingsDialog("view_general"))
-                    true
-                },
-                ActionPref("view_ordering", ImmichApplication.appContext!!.getString(R.string.ordering), ImmichApplication.appContext!!.getString(R.string.ordering)) { _, navController ->
-                    navController.navigate(AlbumFragmentDirections.actionGlobalToSettingsDialog("view_ordering"))
-                    true
-                },
-                ActionPref("view_slideshow", ImmichApplication.appContext!!.getString(R.string.slideshow), ImmichApplication.appContext!!.getString(R.string.slideshow)) { _, navController ->
-                    navController.navigate(AlbumFragmentDirections.actionGlobalToSettingsDialog("view_slideshow"))
-                    true
-                },
-                ActionPref("view_content", ImmichApplication.appContext!!.getString(R.string.content), ImmichApplication.appContext!!.getString(R.string.content_desc)) { _, navController ->
-                    navController.navigate(AlbumFragmentDirections.actionGlobalToSettingsDialog("view_content"))
-                    true
-                }
-            )
-        )
-    )
-)
-
-data object ViewOrderingPrefScreen : PrefScreen(ImmichApplication.appContext!!.getString(R.string.ordering), "view_ordering",
-    listOf(
-        PrefCategory("",
-            listOf(
-                ALBUMS_SORTING,
-                PHOTOS_SORTING,
-                ALL_ASSETS_SORTING)
-        )
-    )
-)
-
-data object ScreensaverPrefScreen : PrefScreen(ImmichApplication.appContext!!.getString(R.string.screensaver_settings), "screensaver",
-    listOf(
-        PrefCategory("",
-            listOf(
-                SCREENSAVER_START_NOW,
-                SCREENSAVER_SET,
-                SCREENSAVER_INTERVAL,
-                SCREENSAVER_TYPE,
-                SCREENSAVER_ALBUMS,
-                SCREENSAVER_SHOW_DATE_TOP_LEFT,
-                SCREENSAVER_METADATA_CUSTOMIZER,
-                SCREENSAVER_INCLUDE_VIDEOS,
-                SCREENSAVER_PLAY_SOUND,
-                SCREENSAVER_ANIMATE_ASSET_SLIDE)
-        )
-    )
-)
-
-data object HomeScreenChannelsPrefScreen : PrefScreen(ImmichApplication.appContext!!.getString(R.string.home_screen_channels_settings), "home_screen_channels",
-    listOf(
-        PrefCategory("",
-            listOf(
-                ENABLE_HOME_SCREEN_CHANNELS,
-                CHANNEL_ALBUMS,
-                CHANNEL_REFRESH_NOW)
-        )
-    )
-)
-
-data object DebugPrefScreen : PrefScreen(ImmichApplication.appContext!!.getString(R.string.debug_settings), "debug",
-    children = listOf(PrefCategory("", listOf(DEBUG_MODE, USER_ID))), { prefManager ->
-        prefManager.findPreference<Preference>(USER_ID.key())?.summary = PreferenceManager.get(USER_ID)
+data object SERVER : ActionPref(null, ImmichApplication.appContext!!.getString(R.string.server),
+    ImmichApplication.appContext!!.getString(R.string.server_desc),
+    { _, navController ->
+        navController.navigate(R.id.action_global_signInFragment)
+        true
     })
 
-data class AlbumDetailsSettingsScreen(val albumId: String,
-                                      val albumName: String) : PrefScreen(ImmichApplication.appContext!!.getString(R.string.settings_for, albumName),
-    "album_settings_${albumId}",
+// the app's only settings screen
+data object ScreensaverPrefScreen : PrefScreen(ImmichApplication.appContext!!.getString(R.string.screensaver_settings), "screensaver",
     listOf(
-        PrefCategory(ImmichApplication.appContext!!.getString(R.string.ordering), listOf(PHOTOS_SORTING_FOR_SPECIFIC_ALBUM(albumId, albumName))),
-        PrefCategory(ImmichApplication.appContext!!.getString(R.string.filtering), listOf(FILTER_CONTENT_TYPE_FOR_SPECIFIC_ALBUM(albumId, albumName)))
-    )
-)
-
-data object GenericAssetsSettingsScreen : PrefScreen(ImmichApplication.appContext!!.getString(R.string.settings),
-    "generic_assets_settings",
-    listOf(
-        PrefCategory(ImmichApplication.appContext!!.getString(R.string.ordering), listOf(ALL_ASSETS_SORTING)),
-        PrefCategory(ImmichApplication.appContext!!.getString(R.string.filtering), listOf(FILTER_CONTENT_TYPE))
+        PrefCategory("", listOf(
+            SCREENSAVER_START_NOW,
+            SCREENSAVER_SET)),
+        PrefCategory(ImmichApplication.appContext!!.getString(R.string.category_photos), listOf(
+            SCREENSAVER_TYPE,
+            SCREENSAVER_ALBUMS,
+            EXCLUDE_ASSETS_IN_ALBUM,
+            RECENT_ASSETS_MONTHS_BACK,
+            SIMILAR_ASSETS_YEARS_BACK,
+            SIMILAR_ASSETS_PERIOD_DAYS,
+            SLIDER_ONLY_USE_THUMBNAILS,
+            SLIDER_LOAD_EDITED_PHOTO)),
+        PrefCategory(ImmichApplication.appContext!!.getString(R.string.slideshow), listOf(
+            SCREENSAVER_INTERVAL,
+            SCREENSAVER_ANIMATE_ASSET_SLIDE,
+            SLIDER_ANIMATION_SPEED,
+            SLIDER_MERGE_PORTRAIT_PHOTOS,
+            SLIDER_GLIDE_TRANSFORMATION,
+            SLIDER_MAX_CUT_OFF_WIDTH,
+            SLIDER_MAX_CUT_OFF_HEIGHT,
+            SLIDER_ZOOM_SCROLL_PANORAMAS,
+            SLIDER_ZOOM_EFFECT,
+            SLIDER_PAN_EFFECT)),
+        PrefCategory(ImmichApplication.appContext!!.getString(R.string.category_videos), listOf(
+            SCREENSAVER_INCLUDE_VIDEOS,
+            SCREENSAVER_PLAY_SOUND,
+            SLIDER_FORCE_ORIGINAL_VIDEO,
+            SLIDER_DPAD_SEEK_IN_VIDEO)),
+        PrefCategory(ImmichApplication.appContext!!.getString(R.string.category_info), listOf(
+            SCREENSAVER_SHOW_DATE_TOP_LEFT,
+            SCREENSAVER_METADATA_CUSTOMIZER)),
+        PrefCategory(ImmichApplication.appContext!!.getString(R.string.server), listOf(
+            SERVER,
+            DISABLE_SSL_VERIFICATION,
+            DEBUG_MODE))
     )
 )

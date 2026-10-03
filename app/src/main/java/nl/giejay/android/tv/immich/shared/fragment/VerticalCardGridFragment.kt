@@ -30,12 +30,11 @@ import nl.giejay.android.tv.immich.api.ApiClient
 import nl.giejay.android.tv.immich.api.ApiClientConfig
 import nl.giejay.android.tv.immich.card.Card
 import nl.giejay.android.tv.immich.card.CardPresenterSelector
-import nl.giejay.android.tv.immich.home.HomeFragmentDirections
+import nl.giejay.android.tv.immich.NavGraphDirections
 import nl.giejay.android.tv.immich.shared.prefs.API_KEY
 import nl.giejay.android.tv.immich.shared.prefs.DEBUG_MODE
 import nl.giejay.android.tv.immich.shared.prefs.DISABLE_SSL_VERIFICATION
 import nl.giejay.android.tv.immich.shared.prefs.HOST_NAME
-import nl.giejay.android.tv.immich.shared.prefs.LOAD_BACKGROUND_IMAGE
 import nl.giejay.android.tv.immich.shared.prefs.PreferenceManager
 import nl.giejay.android.tv.immich.shared.util.Debouncer
 import nl.giejay.android.tv.immich.shared.viewmodel.KeyEventsViewModel
@@ -98,7 +97,7 @@ abstract class VerticalCardGridFragment<ITEM> : GridFragment() {
                 "Invalid Immich server settings, redirecting to login screen.",
                 Toast.LENGTH_SHORT
             ).show()
-            findNavController().navigate(HomeFragmentDirections.actionGlobalSignInFragment())
+            findNavController().navigate(NavGraphDirections.actionGlobalSignInFragment())
             return
         }
 
@@ -292,18 +291,16 @@ abstract class VerticalCardGridFragment<ITEM> : GridFragment() {
     }
 
     private fun loadBackgroundDebounced(backgroundUrl: String?, onLoadFailed: () -> Unit) {
-        if (PreferenceManager.get(LOAD_BACKGROUND_IMAGE)) {
-            Debouncer.debounce(
-                BACKGROUND_DEBOUNCE_KEY,
-                { loadBackground(backgroundUrl, onLoadFailed) },
-                1,
-                TimeUnit.SECONDS
-            )
-        }
+        Debouncer.debounce(
+            BACKGROUND_DEBOUNCE_KEY,
+            { loadBackground(backgroundUrl, onLoadFailed) },
+            1,
+            TimeUnit.SECONDS
+        )
     }
 
     private fun loadBackground(backgroundUrl: String?, onLoadFailed: () -> Unit) {
-        if (!isAdded || !isResumed || !PreferenceManager.get(LOAD_BACKGROUND_IMAGE)) {
+        if (!isAdded || !isResumed) {
             return
         }
         if (backgroundUrl.isNullOrEmpty()) {

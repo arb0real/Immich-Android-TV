@@ -18,7 +18,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_graph"
-    app:startDestination="@id/homeFragment"
+    app:startDestination="@id/screensaverSettingsFragment"
     tools:ignore="UnusedNavigation">
 
     <action
@@ -29,9 +29,11 @@
         android:id="@+id/action_global_signInByPhoneFragment"
         app:destination="@id/authByPhoneFragment" />
 
+    <!-- where the login screens go when done; kept under its upstream name so the auth
+         fragments stay unchanged -->
     <action
         android:id="@+id/action_global_homeFragment"
-        app:destination="@id/homeFragment" />
+        app:destination="@id/screensaverSettingsFragment" />
 
     <action
         android:id="@+id/action_global_to_settings_dialog"
@@ -42,10 +44,6 @@
         app:destination="@id/albumFragment" />
 
     <action
-        android:id="@+id/action_to_photo_slider"
-        app:destination="@id/photoSlider" />
-
-    <action
         android:id="@+id/action_to_metadata_fragment"
         app:destination="@id/metaDataCustomizer" />
 
@@ -53,52 +51,14 @@
         android:id="@+id/action_global_screensaver_preview"
         app:destination="@id/screenSaverPreviewFragment" />
 
-    <!--    <fragment-->
-    <!--        android:id="@+id/playbackFragment"-->
-    <!--        android:name="nl.giejay.android.tv.immich.playback.PlaybackFragment"-->
-    <!--        android:label="PlaybackFragment">-->
-    <!--        <argument-->
-    <!--            android:name="video"-->
-    <!--            app:argType="nl.giejay.android.tv.immich.shared.datamodel.Video" />-->
-    <!--        <action-->
-    <!--            android:id="@+id/action_playbackFragment_to_playbackErrorFragment"-->
-    <!--            app:destination="@id/playbackErrorFragment" />-->
-    <!--    </fragment>-->
-
     <fragment
-        android:id="@+id/albumDetailsFragment"
-        android:name="nl.giejay.android.tv.immich.album.AlbumDetailsFragment"
-        android:label="AlbumDetailsFragment">
+        android:id="@+id/screensaverSettingsFragment"
+        android:name="nl.giejay.android.tv.immich.settings.PrefSettingsFragment"
+        android:label="ScreensaverSettings">
         <argument
-            android:name="albumId"
+            android:name="settings_type"
+            android:defaultValue="screensaver"
             app:argType="string" />
-        <argument
-            android:name="albumName"
-            app:argType="string" />
-        <action
-            android:id="@+id/action_details_to_album_fragment"
-            app:destination="@id/albumFragment" />
-    </fragment>
-
-    <fragment
-        android:id="@+id/personAssetsFragment"
-        android:name="nl.giejay.android.tv.immich.people.PersonAssetsFragment"
-        android:label="PersonAssetsFragment">
-        <argument
-            android:name="personId"
-            app:argType="string" />
-        <argument
-            android:name="personName"
-            app:argType="string" />
-        <action
-            android:id="@+id/action_details_to_person_fragment"
-            app:destination="@id/peopleFragment" />
-    </fragment>
-
-    <fragment
-        android:id="@+id/peopleFragment"
-        android:name="nl.giejay.android.tv.immich.people.PeopleFragment"
-        android:label="PeopleFragment">
     </fragment>
 
     <fragment
@@ -111,29 +71,9 @@
     </fragment>
 
     <fragment
-        android:id="@+id/allAssetsFragment"
-        android:name="nl.giejay.android.tv.immich.assets.AllAssetFragment"
-        android:label="AllAssetsFragment">
-    </fragment>
-
-    <fragment
         android:id="@+id/screenSaverPreviewFragment"
         android:name="nl.giejay.android.tv.immich.screensaver.ScreenSaverPreviewFragment"
         android:label="ScreenSaverPreview" />
-
-    <fragment
-        android:id="@+id/photoSlider"
-        android:name="nl.giejay.android.tv.immich.slider.ImmichMediaSlider"
-        android:label="PhotoSlider">
-        <argument
-            android:name="timelineView"
-            android:defaultValue="false"
-            app:argType="boolean" />
-        <action
-            android:id="@+id/photo_slider_to_album_details_fragment"
-            app:destination="@id/albumDetailsFragment" />
-    </fragment>
-
 
     <fragment
         android:id="@+id/authFragment"
@@ -148,13 +88,6 @@
             app:destination="@id/authByPhoneFragment" />
     </fragment>
 
-
-    <fragment
-        android:id="@+id/donateFragment"
-        android:name="nl.giejay.android.tv.immich.shared.donate.DonateFragment"
-        android:label="Donate">
-    </fragment>
-
     <fragment
         android:id="@+id/authFragmentStep2"
         android:name="nl.giejay.android.tv.immich.auth.AuthFragmentStep2"
@@ -165,27 +98,6 @@
         android:name="nl.giejay.android.tv.immich.auth.AuthByPhoneFragment"
         android:label="Authentication"></fragment>
 
-    <!--    <fragment-->
-    <!--        android:id="@+id/playbackErrorFragment"-->
-    <!--        android:name="nl.giejay.android.tv.immich.playback.PlaybackErrorFragment"-->
-    <!--        android:label="PlaybackErrorFragment">-->
-    <!--        <argument-->
-    <!--            android:name="video"-->
-    <!--            app:argType="nl.giejay.android.tv.immich.shared.datamodel.Video" />-->
-    <!--        <argument-->
-    <!--            android:name="error"-->
-    <!--            app:argType="java.lang.Exception" />-->
-    <!--        <action-->
-    <!--            app:popUpTo="@+id/playbackFragment"-->
-    <!--            app:popUpToInclusive="true"-->
-    <!--            android:id="@+id/action_playbackErrorFragment_to_playbackFragment"-->
-    <!--            app:destination="@id/playbackFragment" />-->
-    <!--        <action-->
-    <!--            app:popUpTo="@+id/playbackFragment"-->
-    <!--            app:popUpToInclusive="true"-->
-    <!--            android:id="@+id/action_playbackErrorFragment_to_browseFragment"-->
-    <!--            app:destination="@id/browseFragment" />-->
-    <!--    </fragment>-->
     <fragment
         android:id="@+id/albumFragment"
         android:name="nl.giejay.android.tv.immich.album.AlbumFragment"
@@ -203,27 +115,6 @@
             android:name="returnTo"
             android:defaultValue=""
             app:argType="string" />
-    </fragment>
-
-    <fragment
-        android:id="@+id/homeFragment"
-        android:name="nl.giejay.android.tv.immich.home.HomeFragment"
-        android:label="HomeFragment">
-        <action
-            android:id="@+id/action_homeFragment_to_albumDetailsFragment"
-            app:destination="@id/albumDetailsFragment" />
-        <action
-            android:id="@+id/action_homeFragment_to_personAssetsFragment"
-            app:destination="@id/personAssetsFragment" />
-        <action
-            android:id="@+id/action_homeFragment_to_view_settings"
-            app:destination="@id/viewSettings" />
-        <action
-            android:id="@+id/action_homeFragment_to_photo_slider"
-            app:destination="@id/photoSlider" />
-        <action
-            android:id="@+id/action_home_to_donate"
-            app:destination="@id/donateFragment" />
     </fragment>
 
     <dialog
@@ -257,20 +148,4 @@
             android:defaultValue="false"
             app:argType="boolean" />
     </dialog>
-
-    <fragment
-        android:id="@+id/viewSettings"
-        android:name="nl.giejay.android.tv.immich.settings.PrefSettingsFragment"
-        android:label="ViewSettings"></fragment>
-
-    <fragment
-        android:id="@+id/noFirebaseFragment"
-        android:name="nl.giejay.android.tv.immich.auth.AuthByPhoneFragment"
-        android:label="NoFirebaseFragment">
-        <action
-            android:id="@+id/action_noFirebaseFragment_to_browseFragment"
-            app:destination="@id/homeFragment"
-            app:popUpTo="@id/noFirebaseFragment"
-            app:popUpToInclusive="true" />
-    </fragment>
 </navigation>

@@ -12,7 +12,7 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.NavController.OnDestinationChangedListener
 import androidx.navigation.fragment.findNavController
 import nl.giejay.android.tv.immich.R
-import nl.giejay.android.tv.immich.home.HomeFragmentDirections
+import nl.giejay.android.tv.immich.NavGraphDirections
 import nl.giejay.android.tv.immich.shared.prefs.MetaDataScreen
 import nl.giejay.android.tv.immich.shared.prefs.PreferenceManager
 import nl.giejay.mediaslider.adapter.AlignOption
@@ -60,7 +60,7 @@ class MetaDataCustomizerFragment : Fragment() {
         } else {
             val newItem = MetaDataItem.create(findFirstNotAddedMetaDataType.first(), align, MetaDataItem.DEFAULT_PADDING, findFirstNotAddedMetaDataType.first().defaultFontSize)
             allMetaData.add(newItem)
-            findNavController().navigate(HomeFragmentDirections.actionGlobalToSettingsDialog("meta_data_item",
+            findNavController().navigate(NavGraphDirections.actionGlobalToSettingsDialog("meta_data_item",
                 "",
                 "",
                 metaDataToJson(newItem),
@@ -92,7 +92,7 @@ class MetaDataCustomizerFragment : Fragment() {
 
     private fun createItemClickedListener(metaData: List<MetaDataItem>) = AdapterView.OnItemClickListener { _, _, position, _ ->
         findNavController().navigate(
-            HomeFragmentDirections.actionGlobalToSettingsDialog("meta_data_item",
+            NavGraphDirections.actionGlobalToSettingsDialog("meta_data_item",
                 "",
                 "",
                 metaDataToJson(metaData[position]),
