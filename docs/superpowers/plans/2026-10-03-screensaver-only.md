@@ -286,7 +286,7 @@ class SlideDebugInfoTest {
     // faces at the very top and very bottom of a 4:3 photo: window 2250 of 3000 can't hold both
     val faces = listOf(FocusArea(0.4f, 0.0f, 0.5f, 0.1f), FocusArea(0.4f, 0.9f, 0.5f, 1.0f))
     val crop = SafeCenterCrop.calculateCrop(4000, 3000, 1920, 1080, 100, 100, faces, allowWiden = false)
-    assertEquals(2250, crop.height); assertEquals(375, crop.y) // group center 0.5 → centered window
+    assertEquals(2250, crop.height); assertEquals(600, crop.y) // group center 0.5 placed at 40% of the window
 }
 @Test fun fillPlacesSingleFaceSlightlyAboveMiddle() {
     val faces = listOf(FocusArea(0.45f, 0.70f, 0.55f, 0.80f))
