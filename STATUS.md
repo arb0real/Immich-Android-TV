@@ -13,7 +13,7 @@ Now: at most 5 bullets. Next: at most 5. Recently completed: at most 10,
 as "- YYYY-MM-DD text", newest first; trim the oldest; never invent a date.
 Progress, not content. Full format: ~/foreman/docs/status-format.md -->
 ## Now
-- Review branch screensaver-only (6 commits) and merge to main; the living-room Shield runs it under the old app ID for testing
+- Review branch screensaver-only and merge to main; the living-room Shield runs it under the old app ID for testing
 
 ## Next
 - Install under the new ID (com.arb0real.immich.screensaver), log in once, pick it as screensaver
