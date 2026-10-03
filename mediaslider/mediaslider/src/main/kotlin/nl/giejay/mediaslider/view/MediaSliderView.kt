@@ -370,6 +370,9 @@ open class MediaSliderView(context: Context) : ConstraintLayout(context) {
     }
 
     fun onDestroy() {
+        SliderDebug.enabled = false
+        mainHandler.removeCallbacks(debugRefreshRunnable)
+        imageViews(mPager).forEach { it.stopZoomEffect() }
         ioScope.cancel()
         viewPlugins.forEach { it.plugin.onDestroy(viewPluginContext, it.state) }
         controller.onDestroy()
