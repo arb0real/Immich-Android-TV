@@ -295,4 +295,8 @@
     <string name="meta_data_padding_dialog_title">Отступ сверху и снизу элемента</string>
     <string name="meta_data_delete_desc">Удалить элемент</string>
     <string name="meta_data_save_desc">Сохранить элемент</string>
+    <string name="category_photos">Фото</string>
+    <string name="category_videos">Видео</string>
+    <string name="category_info">Информация</string>
+    <string name="server_desc">Сменить сервер Immich или ключ API</string>
 </resources>

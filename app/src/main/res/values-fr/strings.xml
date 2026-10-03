@@ -293,4 +293,8 @@
     <string name="meta_data_padding_dialog_title">Marge au-dessus et au-dessous de l’élément</string>
     <string name="meta_data_delete_desc">Supprimer l’élément</string>
     <string name="meta_data_save_desc">Enregistrer l’élément</string>
+    <string name="category_photos">Photos</string>
+    <string name="category_videos">Vidéos</string>
+    <string name="category_info">Infos</string>
+    <string name="server_desc">Changer le serveur Immich ou la clé API</string>
 </resources>
