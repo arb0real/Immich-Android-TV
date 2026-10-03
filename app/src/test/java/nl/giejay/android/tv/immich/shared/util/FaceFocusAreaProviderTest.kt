@@ -39,10 +39,11 @@ class FaceFocusAreaProviderTest {
     }
 
     @Test
-    fun `returns no focus areas when faces cannot be loaded`() = runBlocking {
+    fun `fails when faces cannot be loaded, so the slider can tell it apart from no faces`() {
         FaceFocusAreaProvider.fetchFaces = { "forbidden".left() }
 
-        assertTrue(FaceFocusAreaProvider("a1").getFocusAreas().isEmpty())
+        val error = runCatching { runBlocking { FaceFocusAreaProvider("a1").getFocusAreas() } }.exceptionOrNull()
+        assertTrue(error is java.io.IOException)
     }
 
     private fun face(x1: Int, y1: Int, x2: Int, y2: Int, width: Int, height: Int) =

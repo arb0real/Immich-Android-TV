@@ -10,7 +10,7 @@ import nl.giejay.android.tv.immich.shared.prefs.DISABLE_SSL_VERIFICATION
 import nl.giejay.android.tv.immich.shared.prefs.PreferenceManager
 import nl.giejay.mediaslider.model.FocusArea
 import nl.giejay.mediaslider.model.FocusAreaProvider
-import timber.log.Timber
+import java.io.IOException
 
 /**
  * Lazily loads the faces Immich detected in an asset ([GET /faces?id=]) so the slider can crop
@@ -19,11 +19,9 @@ import timber.log.Timber
 class FaceFocusAreaProvider(private val assetId: String) : FocusAreaProvider {
 
     override suspend fun getFocusAreas(): List<FocusArea> {
+        // a failed lookup throws, so the slider can tell it apart from a photo without faces
         return fetchFaces(assetId).fold(
-            { error ->
-                Timber.w("Could not load faces of asset $assetId: $error")
-                emptyList()
-            },
+            { error -> throw IOException("Could not load faces of asset $assetId: $error") },
             { faces -> faces.toFocusAreas() }
         )
     }

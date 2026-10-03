@@ -23,6 +23,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import nl.giejay.mediaslider.player.AmlogicSafeRenderersFactory
 import nl.giejay.mediaslider.config.MediaSliderConfiguration
+import nl.giejay.mediaslider.model.FaceStatus
 import nl.giejay.mediaslider.model.FocusArea
 import nl.giejay.mediaslider.model.SliderItem
 import nl.giejay.mediaslider.model.SliderItemType
@@ -116,6 +117,7 @@ class ScreenSlidePagerAdapter(private val context: Context,
         if (progressBar != null) {
             progressBars[position] = progressBar
         }
+        imageView.sliderItem = model
         if (!config.glideTransformation.usesFocusAreas) {
             loadImageIntoView(imageView, position, model, emptyList())
             return
@@ -124,11 +126,14 @@ class ScreenSlidePagerAdapter(private val context: Context,
         val job = scope.launch(Dispatchers.Main) {
             val focusAreas = withContext(Dispatchers.IO) {
                 try {
-                    withTimeoutOrNull(FOCUS_AREA_TIMEOUT_MS) { model.getFocusAreas() }
+                    val areas = withTimeoutOrNull(FOCUS_AREA_TIMEOUT_MS) { model.getFocusAreas() }
+                    model.faceStatus = if (areas == null) FaceStatus.TimedOut else FaceStatus.Found(areas.size)
+                    areas
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     Timber.w(e, "Could not load focus areas for %s", model.id)
+                    model.faceStatus = FaceStatus.Failed
                     null
                 }
             } ?: emptyList()
@@ -141,7 +146,7 @@ class ScreenSlidePagerAdapter(private val context: Context,
                                   position: Int,
                                   model: SliderItem,
                                   focusAreas: List<FocusArea>) {
-        val transformation = config.glideTransformation.transform(context, config, focusAreas)
+        val transformation = config.glideTransformation.transform(context, config, focusAreas) { model.crop = it }
         var glideLoader = Glide.with(context)
             .load(if (config.isOnlyUseThumbnails) model.thumbnailUrl else model.url)
             .transform(transformation)

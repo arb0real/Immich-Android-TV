@@ -7,6 +7,8 @@ import android.graphics.Rect
 import com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool
 import com.bumptech.glide.load.resource.bitmap.BitmapTransformation
 import com.bumptech.glide.load.resource.bitmap.TransformationUtils
+import nl.giejay.mediaslider.model.Axis
+import nl.giejay.mediaslider.model.CropRecord
 import nl.giejay.mediaslider.model.FocusArea
 import timber.log.Timber
 import java.security.MessageDigest
@@ -25,10 +27,13 @@ import kotlin.math.roundToInt
  */
 class SafeCenterCrop(private val maxCutOffHeight: Int,
                      private val maxCutOffWidth: Int,
-                     private val focusAreas: List<FocusArea> = emptyList()) : BitmapTransformation() {
+                     private val focusAreas: List<FocusArea> = emptyList(),
+                     /** Receives the applied crop; not part of equals or the cache key. */
+                     private val onCrop: ((CropRecord) -> Unit)? = null) : BitmapTransformation() {
 
     override fun transform(pool: BitmapPool, toTransform: Bitmap, outWidth: Int, outHeight: Int): Bitmap {
         val crop = calculateCrop(toTransform.width, toTransform.height, outWidth, outHeight, maxCutOffWidth, maxCutOffHeight, focusAreas)
+        onCrop?.invoke(crop.toRecord(toTransform.width, toTransform.height, focusAreas.isNotEmpty()))
         if (crop.isFullCrop) {
             Timber.i("Safe cropping fully, cutting off ${crop.cutOffPercent}% (max width: $maxCutOffWidth%, max height: $maxCutOffHeight%, focus areas: ${focusAreas.size})")
             if (focusAreas.isEmpty()) {
@@ -68,7 +73,23 @@ class SafeCenterCrop(private val maxCutOffHeight: Int,
         messageDigest.update("$ID-$maxCutOffHeight-$maxCutOffWidth-$focusAreas".toByteArray(CHARSET))
     }
 
-    data class Crop(val x: Int, val y: Int, val width: Int, val height: Int, val isFullCrop: Boolean, val cutOffPercent: Int)
+    data class Crop(val x: Int, val y: Int, val width: Int, val height: Int, val isFullCrop: Boolean, val cutOffPercent: Int) {
+        /** This crop as fractions of a [srcWidth]x[srcHeight] image. */
+        fun toRecord(srcWidth: Int, srcHeight: Int, hasFocusAreas: Boolean): CropRecord {
+            val axis = when {
+                width < srcWidth -> Axis.WIDTH
+                height < srcHeight -> Axis.HEIGHT
+                else -> Axis.NONE
+            }
+            val cut = when (axis) {
+                Axis.WIDTH -> 100 - width * 100 / srcWidth
+                Axis.HEIGHT -> 100 - height * 100 / srcHeight
+                Axis.NONE -> 0
+            }
+            return CropRecord(x.toFloat() / srcWidth, y.toFloat() / srcHeight,
+                (x + width).toFloat() / srcWidth, (y + height).toFloat() / srcHeight, cut, axis, hasFocusAreas)
+        }
+    }
 
     companion object {
         private const val ID = "nl.giejay.mediaslider.transformations.SafeCenterCrop"

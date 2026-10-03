@@ -92,7 +92,22 @@ fun Asset.toSliderItem(): SliderItem {
         ApiUtil.getThumbnailUrl(this.id, "preview", PreferenceManager.get(SLIDER_LOAD_EDITED_PHOTO)),
         isPanorama = this.isPanoramaImage(),
         isFavorite = this.isFavorite,
-        focusAreaProvider = if (itemType == SliderItemType.IMAGE) FaceFocusAreaProvider(this.id) else null
+        focusAreaProvider = if (itemType == SliderItemType.IMAGE) FaceFocusAreaProvider(this.id) else null,
+        debugDetails = debugDetails()
+    )
+}
+
+/** Shown in the slider's debug info (Up on the remote) and in its per-photo log line. */
+internal fun Asset.debugDetails(): List<Pair<String, String>> {
+    val date = exifInfo?.dateTimeOriginal ?: fileCreatedAt
+    val width = exifInfo?.exifImageWidth
+    val height = exifInfo?.exifImageHeight
+    val rotated = exifInfo?.orientation == 6 || exifInfo?.orientation == 8
+    return listOfNotNull(
+        date?.let { "Date" to SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(it) },
+        "File" to (originalFileName ?: "?"),
+        "Size" to (if (width != null && height != null) "${width}×${height}${if (rotated) " (rotated)" else ""}" else "unknown"),
+        albumName?.let { "Album" to it }
     )
 }
 

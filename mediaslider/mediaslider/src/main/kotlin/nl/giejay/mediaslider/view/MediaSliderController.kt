@@ -3,6 +3,7 @@ package nl.giejay.mediaslider.view
 import android.app.Activity
 import android.content.Context
 import android.os.Handler
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
@@ -142,6 +143,7 @@ class MediaSliderController(
         } else {
             clearKeepScreenOnFlags()
             mainHandler.removeCallbacks(goToNextAssetRunnable)
+            nextAssetAtMillis = null
             config.controllerPlugins.forEach { it.onSlideShowStopped(this, mainHandler) }
         }
         if (showPlayIndicator) {
@@ -149,10 +151,19 @@ class MediaSliderController(
         }
     }
 
+    /** When the next asset is due (uptime millis), or null when no timer runs. */
+    private var nextAssetAtMillis: Long? = null
+
+    /** Seconds until the slideshow moves on, or null when no timer runs (paused, video). */
+    fun secondsToNextAsset(): Int? = nextAssetAtMillis?.let {
+        ((it - SystemClock.uptimeMillis()).coerceAtLeast(0) / 1000).toInt()
+    }
+
     fun startTimerNextAsset() {
         mainHandler.removeCallbacks(goToNextAssetRunnable)
         val intervalMs = (config.interval * 1000).toLong()
         mainHandler.postDelayed(goToNextAssetRunnable, intervalMs)
+        nextAssetAtMillis = SystemClock.uptimeMillis() + intervalMs
         config.controllerPlugins.forEach {
             it.onAssetTimerStarted(intervalMs, this, config, context, mainHandler)
         }
@@ -161,18 +172,21 @@ class MediaSliderController(
     /** Cancels any pending auto-advance timer without starting a new one. */
     fun cancelNextAssetTimer() {
         mainHandler.removeCallbacks(goToNextAssetRunnable)
+        nextAssetAtMillis = null
         config.controllerPlugins.forEach { it.onSlideShowStopped(this, mainHandler) }
     }
 
     /** Cancels any pending auto-advance and immediately moves to the next asset. */
     fun skipToNextAndRestartTimer() {
         mainHandler.removeCallbacks(goToNextAssetRunnable)
+        nextAssetAtMillis = null
         goToNextAsset()
     }
 
     /** Cancels any pending auto-advance and immediately moves to the previous asset. */
     fun skipToPreviousAndRestartTimer() {
         mainHandler.removeCallbacks(goToNextAssetRunnable)
+        nextAssetAtMillis = null
         goToPreviousAsset()
     }
 

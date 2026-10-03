@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.Matrix
 import android.graphics.PointF
 import android.graphics.RectF
@@ -28,6 +30,9 @@ import android.widget.Scroller
 import androidx.appcompat.widget.AppCompatImageView
 import com.zeuskartik.mediaslider.R
 import nl.giejay.mediaslider.config.MediaSliderConfiguration
+import nl.giejay.mediaslider.debug.SliderDebug
+import nl.giejay.mediaslider.model.toBitmapBox
+import nl.giejay.mediaslider.model.SliderItem
 import nl.giejay.mediaslider.model.SliderItemViewHolder
 import kotlin.math.abs
 import kotlin.math.max
@@ -55,6 +60,9 @@ class TouchImageView @JvmOverloads constructor(context: Context, attrs: Attribut
     // saved prior to the screen rotating.
     //
     private var matrix: Matrix? = null
+
+    /** The photo shown, for the debug face boxes and the zoom toward faces. */
+    var sliderItem: SliderItem? = null
     private var prevMatrix: Matrix? = null
     private var isZoomEnabled: Boolean = false
 
@@ -311,6 +319,35 @@ class TouchImageView @JvmOverloads constructor(context: Context, attrs: Attribut
             delayedZoomVariables = null
         }
         super.onDraw(canvas)
+        if (SliderDebug.enabled) {
+            drawFaceBoxes(canvas)
+        }
+    }
+
+    /** What the zoom did on this photo, for the debug info. */
+    var zoomDescription: String = "none"
+
+    private val faceBoxPaint by lazy {
+        Paint().apply {
+            style = Paint.Style.STROKE
+            color = Color.YELLOW
+            strokeWidth = 3 * resources.displayMetrics.density
+        }
+    }
+
+    /** Outlines the faces Immich found, where they are on screen after the crop. */
+    private fun drawFaceBoxes(canvas: Canvas) {
+        val item = sliderItem ?: return
+        val faces = item.cachedFocusAreas() ?: return
+        val crop = item.crop ?: return
+        val image = drawable ?: return
+        faces.forEach { face ->
+            val box = face.toBitmapBox(crop, image.intrinsicWidth, image.intrinsicHeight)
+            val rect = RectF(box.left, box.top, box.right, box.bottom)
+            imageMatrix.mapRect(rect)
+            rect.offset(paddingLeft.toFloat(), paddingTop.toFloat())
+            canvas.drawRect(rect, faceBoxPaint)
+        }
     }
 
     public override fun onConfigurationChanged(newConfig: Configuration) {
