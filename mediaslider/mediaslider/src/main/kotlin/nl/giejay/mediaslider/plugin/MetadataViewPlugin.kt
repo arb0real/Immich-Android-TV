@@ -30,7 +30,8 @@ class MetadataViewPlugin : SliderViewPlugin<MetadataRenderState>, SliderControll
                 val currentItem = context.currentItemProvider()
                 if (currentItem.hasSecondaryItem()) currentItem.secondaryItem!! else currentItem.mainItem
             },
-            { context.currentItemProvider().hasSecondaryItem() }
+            { context.currentItemProvider().hasSecondaryItem() },
+            config.textStyle
         )
 
         val leftAdapter = MetaDataAdapter(
@@ -40,7 +41,8 @@ class MetadataViewPlugin : SliderViewPlugin<MetadataRenderState>, SliderControll
                 .map { it.withAlign(align = AlignOption.LEFT) }
                 .distinct(),
             { context.currentItemProvider().mainItem },
-            { context.currentItemProvider().hasSecondaryItem() }
+            { context.currentItemProvider().hasSecondaryItem() },
+            config.textStyle
         )
 
         return MetadataRenderState(leftAdapter, rightAdapter)

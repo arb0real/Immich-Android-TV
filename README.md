@@ -36,3 +36,8 @@ screensaver setting; there, connect with adb and run:
 ```
 adb shell settings put secure screensaver_components com.arb0real.immich.screensaver/nl.giejay.android.tv.immich.screensaver.ScreenSaverService
 ```
+
+## Fonts
+
+The bundled overlay fonts in `app/src/main/res/font` (Quicksand, Nunito, Montserrat, Playfair
+Display; latin subset, from Fontsource) are under the SIL Open Font License 1.1.

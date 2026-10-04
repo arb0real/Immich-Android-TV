@@ -25,7 +25,13 @@ import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_ANIMATE_ASSET_SLIDE
 import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_INCLUDE_VIDEOS
 import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_INTERVAL
 import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_PLAY_SOUND
+import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_FONT
+import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_INFO_BACKDROP
 import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_SHOW_DATE_TOP_LEFT
+import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_TEXT_COLOR
+import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_TEXT_OPACITY
+import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_TEXT_SHADOW
+import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_TEXT_SIZE
 import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_TYPE
 import nl.giejay.android.tv.immich.shared.prefs.SLIDER_ANIMATION_SPEED
 import nl.giejay.android.tv.immich.shared.prefs.SLIDER_FORCE_ORIGINAL_VIDEO
@@ -83,12 +89,19 @@ internal fun buildScreenSaverConfiguration(
         maxCutOffWidth = HALF_MAX_CUT_OFF,
         glideTransformation = GlideTransformations.FILL,
         enableSlideAnimation = PreferenceManager.get(SCREENSAVER_ANIMATE_ASSET_SLIDE),
-        gradiantOverlay = true,
+        gradiantOverlay = PreferenceManager.get(SCREENSAVER_INFO_BACKDROP),
         metaDataConfig = PreferenceManager.getAllMetaData(MetaDataScreen.SCREENSAVER),
         zoomAndScrollPanorama = PreferenceManager.get(SLIDER_ZOOM_SCROLL_PANORAMAS),
         zoomEffectPercent = PreferenceManager.get(SLIDER_ZOOM_EFFECT),
         useLargeVideoBuffer = PreferenceManager.get(SLIDER_FORCE_ORIGINAL_VIDEO),
         showDateTopLeft = PreferenceManager.get(SCREENSAVER_SHOW_DATE_TOP_LEFT),
+        textStyle = overlayTextStyle(
+            PreferenceManager.get(SCREENSAVER_FONT),
+            PreferenceManager.get(SCREENSAVER_TEXT_SIZE),
+            PreferenceManager.get(SCREENSAVER_TEXT_COLOR),
+            PreferenceManager.get(SCREENSAVER_TEXT_OPACITY),
+            PreferenceManager.get(SCREENSAVER_TEXT_SHADOW)
+        ),
         controllerPlugins = enabledPlugins.controllerPlugins,
         viewPlugins = enabledPlugins.viewPlugins,
         keyEventPlugins = enabledPlugins.keyEventPlugins

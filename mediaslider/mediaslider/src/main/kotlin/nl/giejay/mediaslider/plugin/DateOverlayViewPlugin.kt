@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import nl.giejay.mediaslider.config.MediaSliderConfiguration
+import nl.giejay.mediaslider.config.OverlayTextStyle
 import nl.giejay.mediaslider.model.MetaDataType
 import nl.giejay.mediaslider.model.SliderItemViewHolder
 
@@ -23,11 +24,14 @@ fun topDates(mainDate: String?, secondaryDate: String?): TopDates =
  * top left, and for a pair also the right photo's date at the top right.
  * Controlled by [MediaSliderConfiguration.showDateTopLeft]; bottom DATE metadata is unchanged.
  */
+private const val DATE_FONT_SIZE = 22
+
 class DateOverlayViewPlugin : SliderViewPlugin<Unit?> {
     private var holder: View? = null
     private var leftView: TextView? = null
     private var rightView: TextView? = null
     private var pendingDateAssetId: String? = null
+    private var styledWith: OverlayTextStyle? = null
 
     override fun attachView(rootView: ConstraintLayout, state: Unit?) {
         val view = View.inflate(rootView.context, R.layout.metadata_date_overlay, null)
@@ -62,6 +66,11 @@ class DateOverlayViewPlugin : SliderViewPlugin<Unit?> {
             show(TopDates("", ""))
             return
         }
+        if (styledWith != config.textStyle) {
+            listOfNotNull(leftView, rightView).forEach { config.textStyle.applyTo(it, DATE_FONT_SIZE) }
+            styledWith = config.textStyle
+        }
+        if (!config.gradiantOverlay) holder?.background = null
         updateDateOverlay(context, sliderItem)
     }
 
@@ -73,6 +82,7 @@ class DateOverlayViewPlugin : SliderViewPlugin<Unit?> {
         leftView = null
         rightView = null
         pendingDateAssetId = null
+        styledWith = null
     }
 
     private fun updateDateOverlay(context: SliderViewPluginContext, sliderItem: SliderItemViewHolder) {

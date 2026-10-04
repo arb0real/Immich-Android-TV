@@ -19,6 +19,9 @@ import nl.giejay.android.tv.immich.ImmichApplication
 import nl.giejay.android.tv.immich.R
 import nl.giejay.android.tv.immich.album.AlbumFragmentDirections
 import nl.giejay.android.tv.immich.album.SelectionType
+import nl.giejay.android.tv.immich.screensaver.OverlayFont
+import nl.giejay.android.tv.immich.screensaver.OverlayTextColor
+import nl.giejay.android.tv.immich.screensaver.OverlayTextShadow
 import nl.giejay.android.tv.immich.screensaver.ScreenSaverType
 import nl.giejay.android.tv.immich.security.ApiKeyCipher
 
@@ -302,6 +305,44 @@ data object EXCLUDE_ASSETS_IN_ALBUM : StringSetPref(emptySet(),
 }
 
 
+data object SCREENSAVER_FONT : EnumByTitlePref<OverlayFont>(OverlayFont.LIGHT,
+    ImmichApplication.appContext!!.getString(R.string.overlay_font),
+    ImmichApplication.appContext!!.getString(R.string.overlay_font_desc)) {
+    override fun fromPrefValue(prefValue: String) = OverlayFont.entries.firstOrNull { it.name == prefValue } ?: defaultValue
+    override fun getEnumEntries() = OverlayFont.entries.toTypedArray()
+}
+
+data object SCREENSAVER_TEXT_SIZE : IntListPref(100,
+    ImmichApplication.appContext!!.getString(R.string.overlay_text_size),
+    ImmichApplication.appContext!!.getString(R.string.overlay_text_size_desc),
+    R.array.text_size_titles,
+    R.array.text_size_values)
+
+data object SCREENSAVER_TEXT_COLOR : EnumByTitlePref<OverlayTextColor>(OverlayTextColor.WHITE,
+    ImmichApplication.appContext!!.getString(R.string.overlay_text_color),
+    ImmichApplication.appContext!!.getString(R.string.overlay_text_color_desc)) {
+    override fun fromPrefValue(prefValue: String) = OverlayTextColor.entries.firstOrNull { it.name == prefValue } ?: defaultValue
+    override fun getEnumEntries() = OverlayTextColor.entries.toTypedArray()
+}
+
+data object SCREENSAVER_TEXT_OPACITY : IntListPref(100,
+    ImmichApplication.appContext!!.getString(R.string.overlay_text_opacity),
+    ImmichApplication.appContext!!.getString(R.string.overlay_text_opacity_desc),
+    R.array.text_opacity_titles,
+    R.array.text_opacity_values)
+
+data object SCREENSAVER_TEXT_SHADOW : EnumByTitlePref<OverlayTextShadow>(OverlayTextShadow.SOFT,
+    ImmichApplication.appContext!!.getString(R.string.overlay_text_shadow),
+    ImmichApplication.appContext!!.getString(R.string.overlay_text_shadow_desc)) {
+    override fun fromPrefValue(prefValue: String) = OverlayTextShadow.entries.firstOrNull { it.name == prefValue } ?: defaultValue
+    override fun getEnumEntries() = OverlayTextShadow.entries.toTypedArray()
+}
+
+data object SCREENSAVER_INFO_BACKDROP : BooleanPref(true,
+    ImmichApplication.appContext!!.getString(R.string.overlay_backdrop),
+    ImmichApplication.appContext!!.getString(R.string.overlay_backdrop_desc))
+
+
 data object SERVER : ActionPref(null, ImmichApplication.appContext!!.getString(R.string.server),
     ImmichApplication.appContext!!.getString(R.string.server_desc),
     { _, navController ->
@@ -336,7 +377,13 @@ data object ScreensaverPrefScreen : PrefScreen(ImmichApplication.appContext!!.ge
             SLIDER_FORCE_ORIGINAL_VIDEO)),
         PrefCategory(ImmichApplication.appContext!!.getString(R.string.category_info), listOf(
             SCREENSAVER_SHOW_DATE_TOP_LEFT,
-            SCREENSAVER_METADATA_CUSTOMIZER)),
+            SCREENSAVER_METADATA_CUSTOMIZER,
+            SCREENSAVER_FONT,
+            SCREENSAVER_TEXT_SIZE,
+            SCREENSAVER_TEXT_COLOR,
+            SCREENSAVER_TEXT_OPACITY,
+            SCREENSAVER_TEXT_SHADOW,
+            SCREENSAVER_INFO_BACKDROP)),
         PrefCategory(ImmichApplication.appContext!!.getString(R.string.server), listOf(
             SERVER,
             DISABLE_SSL_VERIFICATION,

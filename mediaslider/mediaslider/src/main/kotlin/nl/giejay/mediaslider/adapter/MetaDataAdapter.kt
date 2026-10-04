@@ -10,6 +10,7 @@ import android.widget.RelativeLayout
 import android.widget.TextView
 import com.google.gson.JsonObject
 import com.zeuskartik.mediaslider.R
+import nl.giejay.mediaslider.config.OverlayTextStyle
 import nl.giejay.mediaslider.model.MetaDataType
 import nl.giejay.mediaslider.model.SliderItem
 import nl.giejay.mediaslider.util.MetaDataConverter
@@ -112,7 +113,8 @@ class MetaDataAdapter(val context: Context,
                       val items: List<MetaDataItem>,
                       private val portraitViewItems: List<MetaDataItem>,
                       private val getCurrentItem: () -> SliderItem,
-                      private val portraitMode: () -> Boolean) : BaseAdapter() {
+                      private val portraitMode: () -> Boolean,
+                      private val textStyle: OverlayTextStyle = OverlayTextStyle()) : BaseAdapter() {
     private val layoutInflater: LayoutInflater = LayoutInflater.from(context)
     private val viewsPerType: MutableMap<MetaDataType, View> = mutableMapOf()
     private val stateForItem = mutableMapOf<String, String>()
@@ -157,7 +159,7 @@ class MetaDataAdapter(val context: Context,
             params.addRule(RelativeLayout.ALIGN_PARENT_RIGHT)
             view.layoutParams = params
         }
-        textView.textSize = item.fontSize.toFloat()
+        textStyle.applyTo(textView, item.fontSize)
         textView.setPadding(textView.paddingLeft, item.padding, textView.paddingRight, item.padding)
         item.updateView(textView, value)
         return view
