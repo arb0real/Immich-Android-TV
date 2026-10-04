@@ -19,8 +19,10 @@ Progress, not content. Full format: ~/foreman/docs/status-format.md -->
 - Install under the new ID (com.arb0real.immich.screensaver), log in once, pick it as screensaver
 - Push to origin so CI builds a signed APK
 - Try the zoom (it is off in kyle's settings) and judge Fill on 4:3 phone photos
+- Try the new text settings; Now playing was added to the left column on the living-room Shield
 
 ## Recently completed
+- 2026-10-03 Now playing overlay item (Spotify song/artist), info text settings (font, size, color, opacity, shadow, backdrop), each photo's date on pairs
 - 2026-10-03 Zoom slowly toward faces then hold (replaces random zoom/pan)
 - 2026-10-03 Fill: no black bars except portrait pairs; unpaired portraits skipped
 - 2026-10-03 Debug info on Up (face boxes, crop, timing), per-slide logs, scripts/shield-debug.sh
@@ -30,4 +32,3 @@ Progress, not content. Full format: ~/foreman/docs/status-format.md -->
 - 2026-10-03 Merged PR #1 into the fork's main
 - 2026-10-03 Run unit tests in signed CI builds, add Shield sideload script
 - 2026-10-03 Add Smart Crop: crop around faces detected by Immich
-- 2026-10-03 Fix Safe Center Crop so photos can fill the screen
