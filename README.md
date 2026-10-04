@@ -15,7 +15,8 @@ screensaver was removed. It installs next to the original app (application ID
   Portrait photos are shown side by side in pairs.
 - A slow zoom toward the faces on each photo.
 - Videos (optional, with or without sound).
-- Date, clock and customizable photo info.
+- Date, clock, customizable photo info and the song playing (e.g. Spotify); font, size,
+  color, opacity and shadow of that text are settings.
 - Remote: Play/Pause pauses, Left/Right change photos, Up shows debug info (face boxes, crop,
   timing), Select or Back exits.
 
@@ -35,6 +36,17 @@ screensaver setting; there, connect with adb and run:
 
 ```
 adb shell settings put secure screensaver_components com.arb0real.immich.screensaver/nl.giejay.android.tv.immich.screensaver.ScreenSaverService
+```
+
+## Now playing
+
+"Now playing" in Customize overlay info shows the song and artist playing on the TV (e.g.
+Spotify), only while it plays. Android only shares that with apps that have notification
+access, and Android TV has no screen to grant it; `scripts/sideload-shield.sh` grants it on
+install, or run:
+
+```
+adb shell cmd notification allow_listener com.arb0real.immich.screensaver/nl.giejay.mediaslider.nowplaying.NowPlayingListener
 ```
 
 ## Fonts

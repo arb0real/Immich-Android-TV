@@ -136,5 +136,8 @@ interface SliderControllerPlugin {
 data class MetadataRenderState(
     val leftAdapter: MetaDataAdapter,
     val rightAdapter: MetaDataAdapter
-)
+) {
+    /** watching the song playing on the TV, while a Now playing item is configured */
+    var nowPlaying: AutoCloseable? = null
+}
 

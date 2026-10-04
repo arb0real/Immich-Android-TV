@@ -92,6 +92,11 @@ if ! output="$(adb -s "$host" install -r "$apk" 2>&1)"; then
   exit 1
 fi
 
+# Lets the "Now playing" overlay item read the song from Spotify etc.; Android TV has no
+# settings screen for notification access.
+adb -s "$host" shell cmd notification allow_listener "$PACKAGE/nl.giejay.mediaslider.nowplaying.NowPlayingListener" \
+  || echo "Could not grant notification access; the Now playing item will stay empty." >&2
+
 if [ "$dream" = true ]; then
   echo "Starting the screensaver..."
   adb -s "$host" shell am start -n com.android.systemui/.Somnambulator >/dev/null \
