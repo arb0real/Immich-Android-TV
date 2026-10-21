@@ -1,7 +1,7 @@
 ---
 schema: 1
 project: immich-android-tv
-updated: 2026-10-03
+updated: 2026-10-20
 health: on-track
 phase: Screensaver-only app built on branch screensaver-only, awaiting kyle's review
 summary: Kyle's screensaver-only fork of the Immich Android TV app (Fill crop on faces, calm zoom, debug overlay)
@@ -16,12 +16,14 @@ Progress, not content. Full format: ~/foreman/docs/status-format.md -->
 - Review branch screensaver-only and merge to main; the living-room Shield runs it under the old app ID for testing
 
 ## Next
+- Sideload the no-repeats fix to the living-room Shield (uncommitted on screensaver-only)
 - Install under the new ID (com.arb0real.immich.screensaver), log in once, pick it as screensaver
 - Push to origin so CI builds a signed APK
 - Try the zoom (it is off in kyle's settings) and judge Fill on 4:3 phone photos
 - Try the new text settings; Now playing was added to the left column on the living-room Shield
 
 ## Recently completed
+- 2026-10-20 Screensaver skips photos it already showed until most of the pool has been seen (fixes frequent repeats)
 - 2026-10-03 Now playing overlay item (Spotify song/artist), info text settings (font, size, color, opacity, shadow, backdrop), each photo's date on pairs
 - 2026-10-03 Zoom slowly toward faces then hold (replaces random zoom/pan)
 - 2026-10-03 Fill: no black bars except portrait pairs; unpaired portraits skipped
@@ -31,4 +33,3 @@ Progress, not content. Full format: ~/foreman/docs/status-format.md -->
 - 2026-10-03 Local build toolchain on walnut (JDK 17, Android SDK, adb) and debug sideload to the Shield
 - 2026-10-03 Merged PR #1 into the fork's main
 - 2026-10-03 Run unit tests in signed CI builds, add Shield sideload script
-- 2026-10-03 Add Smart Crop: crop around faces detected by Immich

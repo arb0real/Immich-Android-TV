@@ -141,8 +141,9 @@ class ScreenSaverAssetLoader(
 
     private var currentPage = 0
     private var excludedAssetIds: Set<String> = emptySet()
+    private val shownAssets = ShownAssets()
     private val filteredAssetLoader = FilteredAssetLoader(
-        filterAssets = { filterExcludedAssets(it, excludedAssetIds) }
+        filterAssets = { shownAssets.takeUnseen(filterExcludedAssets(it, excludedAssetIds)) }
     )
 
     fun start(): Job = scope.launch(Dispatchers.IO) {
