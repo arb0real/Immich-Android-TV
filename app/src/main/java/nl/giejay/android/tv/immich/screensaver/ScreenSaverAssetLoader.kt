@@ -42,6 +42,7 @@ import nl.giejay.android.tv.immich.shared.util.Utils.pmap
 import nl.giejay.android.tv.immich.shared.util.toSliderItems
 import nl.giejay.android.tv.immich.slider.FavoriteService
 import nl.giejay.mediaslider.config.MediaSliderConfiguration
+import nl.giejay.mediaslider.model.SliderItemViewHolder
 import nl.giejay.mediaslider.transformations.GlideTransformations
 import nl.giejay.mediaslider.transformations.HALF_MAX_CUT_OFF
 import nl.giejay.mediaslider.util.LoadMore
@@ -74,7 +75,8 @@ internal fun buildScreenSaverConfiguration(
     assets: List<Asset>,
     loadMore: LoadMore?,
     scope: CoroutineScope,
-    favoriteService: FavoriteService
+    favoriteService: FavoriteService,
+    onSlideShown: (SliderItemViewHolder) -> Unit = {}
 ): MediaSliderConfiguration {
     val enabledPlugins = PreferenceManager.createEnabledSliderPlugins(scope, favoriteService)
     return MediaSliderConfiguration(
@@ -84,6 +86,7 @@ internal fun buildScreenSaverConfiguration(
         PreferenceManager.get(SCREENSAVER_PLAY_SOUND),
         assets.toSliderItems(keepOrder = false, mergePortrait = true),
         loadMore,
+        onAssetSelected = onSlideShown,
         animationSpeedMillis = PreferenceManager.get(SLIDER_ANIMATION_SPEED),
         maxCutOffHeight = HALF_MAX_CUT_OFF,
         maxCutOffWidth = HALF_MAX_CUT_OFF,
@@ -119,7 +122,8 @@ class ScreenSaverAssetLoader(
     private val scope: CoroutineScope,
     private val apiClient: ApiClient,
     private val host: Host,
-    private val favoriteService: FavoriteService = FavoriteService()
+    private val favoriteService: FavoriteService = FavoriteService(),
+    shownAssetStore: ShownAssetStore = SharedPreferencesShownAssetStore()
 ) {
     interface Host {
         /** Host resolves [messageRes] against its own Context and shows a toast. */
@@ -141,7 +145,7 @@ class ScreenSaverAssetLoader(
 
     private var currentPage = 0
     private var excludedAssetIds: Set<String> = emptySet()
-    private val shownAssets = ShownAssets()
+    private val shownAssets = ShownAssets(shownAssetStore)
     private val filteredAssetLoader = FilteredAssetLoader(
         filterAssets = { shownAssets.takeUnseen(filterExcludedAssets(it, excludedAssetIds)) }
     )
@@ -275,7 +279,9 @@ class ScreenSaverAssetLoader(
             }
         } else {
             host.onScreenSaverConfigurationReady(
-                buildScreenSaverConfiguration(assets, loadMore, scope, favoriteService)
+                buildScreenSaverConfiguration(assets, loadMore, scope, favoriteService) { slide ->
+                    shownAssets.markShown(listOfNotNull(slide.mainItem.id, slide.secondaryItem?.id))
+                }
             )
         }
     }

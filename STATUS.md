@@ -16,14 +16,14 @@ Progress, not content. Full format: ~/foreman/docs/status-format.md -->
 - Review branch screensaver-only and merge to main; the living-room Shield runs it under the old app ID for testing
 
 ## Next
-- Watch whether repeats still feel frequent; each screensaver start still begins a fresh round (shown photos are not remembered across starts)
+- Watch whether repeats still feel frequent (shown photos are now remembered across screensaver starts)
 - Install under the new ID (com.arb0real.immich.screensaver), log in once, pick it as screensaver
 - Push to origin so CI builds a signed APK
 - Try the zoom (it is off in kyle's settings) and judge Fill on 4:3 phone photos
 - Try the new text settings; Now playing was added to the left column on the living-room Shield
 
 ## Recently completed
-- 2026-10-20 Screensaver skips photos it already showed until most of the pool has been seen (fixes frequent repeats)
+- 2026-10-20 Screensaver skips photos it already showed, also across starts, until most of the pool has been seen (fixes frequent repeats)
 - 2026-10-03 Now playing overlay item (Spotify song/artist), info text settings (font, size, color, opacity, shadow, backdrop), each photo's date on pairs
 - 2026-10-03 Zoom slowly toward faces then hold (replaces random zoom/pan)
 - 2026-10-03 Fill: no black bars except portrait pairs; unpaired portraits skipped

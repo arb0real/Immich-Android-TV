@@ -279,7 +279,8 @@ class ScreenSaverAssetLoaderTest {
             scope = this,
             apiClient = apiClient,
             host = host,
-            favoriteService = favoriteService
+            favoriteService = favoriteService,
+            shownAssetStore = MemoryShownAssetStore()
         )
 
         mockConstruction(MediaRemoteControlsKeyEventPlugin::class.java).use {
