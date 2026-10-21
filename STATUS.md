@@ -16,7 +16,7 @@ Progress, not content. Full format: ~/foreman/docs/status-format.md -->
 - Review branch screensaver-only and merge to main; the living-room Shield runs it under the old app ID for testing
 
 ## Next
-- Sideload the no-repeats fix to the living-room Shield (uncommitted on screensaver-only)
+- Watch whether repeats still feel frequent; each screensaver start still begins a fresh round (shown photos are not remembered across starts)
 - Install under the new ID (com.arb0real.immich.screensaver), log in once, pick it as screensaver
 - Push to origin so CI builds a signed APK
 - Try the zoom (it is off in kyle's settings) and judge Fill on 4:3 phone photos
