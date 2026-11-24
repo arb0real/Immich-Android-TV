@@ -1,19 +1,19 @@
 ---
 schema: 1
 project: immich-android-tv
-updated: 2026-10-20
-health: on-track
+updated: 2026-10-25
+health: shelf
 phase: Screensaver-only app built on branch screensaver-only, awaiting kyle's review
 summary: Kyle's screensaver-only fork of the Immich Android TV app (Fill crop on faces, calm zoom, debug overlay)
 roadmap_doc: docs/superpowers/plans/2026-10-03-screensaver-only.md
 ---
 <!-- foreman status file, schema 1. Keep it current: set `updated` to today on every edit.
-health: on-track | blocked | paused | done (blocked needs `blocked_on`).
-Now: at most 5 bullets. Next: at most 5. Recently completed: at most 10,
+health: active | blocked | shelf | done (blocked needs `blocked_on`).
+Now: at most 5 bullets, each prefixed `[kyle]` or `[agent]`. Next: at most 5. Recently completed: at most 10,
 as "- YYYY-MM-DD text", newest first; trim the oldest; never invent a date.
 Progress, not content. Full format: ~/foreman/docs/status-format.md -->
 ## Now
-- Review branch screensaver-only and merge to main; the living-room Shield runs it under the old app ID for testing
+- [kyle] Review branch screensaver-only and merge to main; the living-room Shield runs it under the old app ID for testing
 
 ## Next
 - Watch whether repeats still feel frequent (shown photos are now remembered across screensaver starts)
