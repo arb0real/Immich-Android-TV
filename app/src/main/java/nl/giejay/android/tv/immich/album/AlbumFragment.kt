@@ -10,22 +10,17 @@ import nl.giejay.android.tv.immich.api.ApiClient
 import nl.giejay.android.tv.immich.api.model.Album
 import nl.giejay.android.tv.immich.api.util.ApiUtil
 import nl.giejay.android.tv.immich.card.Card
-import nl.giejay.android.tv.immich.home.HomeFragmentDirections
-import nl.giejay.android.tv.immich.homescreenchannels.HomeScreenChannelManager
 import nl.giejay.android.tv.immich.shared.fragment.VerticalCardGridFragment
 import nl.giejay.android.tv.immich.shared.prefs.ALBUMS_SORTING
-import nl.giejay.android.tv.immich.shared.prefs.CHANNEL_ALBUMS
 import nl.giejay.android.tv.immich.shared.prefs.EXCLUDE_ASSETS_IN_ALBUM
 import nl.giejay.android.tv.immich.shared.prefs.PreferenceManager
 import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_ALBUMS
 import nl.giejay.android.tv.immich.shared.prefs.StringSetPref
-import nl.giejay.android.tv.immich.shared.prefs.ViewPrefScreen
 import timber.log.Timber
 
 enum class SelectionType {
     SET_SCREENSAVER,
     EXCLUDED_ALBUMS,
-    SET_CHANNEL_ALBUMS,
 }
 
 class AlbumFragment : VerticalCardGridFragment<Album>() {
@@ -42,10 +37,6 @@ class AlbumFragment : VerticalCardGridFragment<Album>() {
 
             SelectionType.EXCLUDED_ALBUMS -> {
                 EXCLUDE_ASSETS_IN_ALBUM
-            }
-
-            SelectionType.SET_CHANNEL_ALBUMS -> {
-                CHANNEL_ALBUMS
             }
         }
         PreferenceManager.subscribe(ALBUMS_SORTING) {
@@ -85,30 +76,13 @@ class AlbumFragment : VerticalCardGridFragment<Album>() {
         val currentAlbums = PreferenceManager.get(selectionTypeKey)
         if (card.selected) {
             PreferenceManager.save(selectionTypeKey, currentAlbums + card.id)
-            if (selectionType == SelectionType.SET_CHANNEL_ALBUMS) {
-                // creating the channel + requesting approval needs the Activity and must happen
-                // while the app is foregrounded, so it can't wait for the debounced background sync
-                lifecycleScope.launch {
-                    HomeScreenChannelManager.createAlbumChannelAndRequestApproval(requireActivity(), card.id, card.title)
-                }
-            }
         } else {
             PreferenceManager.save(selectionTypeKey, currentAlbums - card.id)
-            if (selectionType == SelectionType.SET_CHANNEL_ALBUMS) {
-                lifecycleScope.launch {
-                    HomeScreenChannelManager.deleteAlbumChannel(requireContext().applicationContext, card.id)
-                }
-            }
         }
     }
 
     override fun onItemClicked(card: Card) {
-        findNavController().navigate(
-            HomeFragmentDirections.actionHomeFragmentToAlbumDetailsFragment(
-                card.id,
-                card.title
-            )
-        )
+        // only used to pick albums: selecting is handled by onItemSelected
     }
 
     override fun getBackgroundPicture(it: Album): String? {
@@ -116,9 +90,7 @@ class AlbumFragment : VerticalCardGridFragment<Album>() {
     }
 
     override fun openPopUpMenu() {
-        findNavController().navigate(
-            HomeFragmentDirections.actionGlobalToSettingsDialog("view")
-        )
+        // no menu: back returns to the screensaver settings
     }
 
     override fun createCard(a: Album): Card {
@@ -130,16 +102,5 @@ class AlbumFragment : VerticalCardGridFragment<Album>() {
             ApiUtil.getFileUrl(a.albumThumbnailAssetId, "IMAGE"),
             if (selectionMode) PreferenceManager.get(selectionTypeKey).contains(a.id) else false
         )
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        if(this.selectionMode){
-            val returnTo = arguments?.getString("returnTo")
-            val target = if (returnTo.isNullOrBlank()) ViewPrefScreen.key else returnTo
-            findNavController().navigate(
-                HomeFragmentDirections.actionGlobalToSettingsDialog(target)
-            )
-        }
     }
 }

@@ -19,10 +19,22 @@ class SliderItem(
     val thumbnailUrl: String?,
     val isPanorama: Boolean,
     var isFavorite: Boolean = false,
-    private val focusAreaProvider: FocusAreaProvider? = null
+    private val focusAreaProvider: FocusAreaProvider? = null,
+    /** Label/value pairs shown in the debug info, e.g. date, file name and size. */
+    val debugDetails: List<Pair<String, String>> = emptyList()
 ) {
     @Volatile
     private var focusAreas: List<FocusArea>? = null
+
+    /** The crop applied when the photo was last drawn, set by the transformation. */
+    @Volatile
+    var crop: CropRecord? = null
+
+    @Volatile
+    var faceStatus: FaceStatus = FaceStatus.NotLoaded
+
+    /** The focus areas if they were loaded already, without loading them. */
+    fun cachedFocusAreas(): List<FocusArea>? = focusAreas
 
     suspend fun getFocusAreas(): List<FocusArea> {
         focusAreas?.let { return it }

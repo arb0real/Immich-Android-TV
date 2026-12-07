@@ -25,6 +25,7 @@ class MetaDataSerializer : JsonSerializer<MetaDataItem>, JsonDeserializer<MetaDa
         return when (type) {
             MetaDataType.MEDIA_COUNT -> MetaDataMediaCount(align, fontSize = fontSize, padding = padding)
             MetaDataType.CLOCK -> MetaDataClock(align,  fontSize = fontSize, padding = padding)
+            MetaDataType.NOW_PLAYING -> MetaDataNowPlaying(align, fontSize = fontSize, padding = padding)
             else -> MetaDataSliderItem(type, align,  fontSize = fontSize, padding = padding)
         }
     }

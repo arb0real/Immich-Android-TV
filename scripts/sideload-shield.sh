@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install Immich TV on an Android TV device (e.g. Nvidia Shield) over the network with adb.
+# Install Immich Screensaver on an Android TV device (e.g. Nvidia Shield) over the network with adb.
 #
 # Usage:
 #   scripts/sideload-shield.sh [--ci [branch] | --local | <path/to/app.apk>] [--dream]
@@ -18,7 +18,7 @@
 # The first connection shows an "Allow USB debugging?" prompt on the TV: tick "Always allow".
 set -euo pipefail
 
-PACKAGE="nl.giejay.android.tv.immich"
+PACKAGE="com.arb0real.immich.screensaver"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
@@ -62,7 +62,7 @@ case "$mode" in
     [ -n "$run_id" ] || die "no successful CI run found for branch '$branch'"
     tmp="$(mktemp -d)"
     trap 'rm -rf "$tmp"' EXIT
-    gh run download "$run_id" --name immich-tv-beta.apk --dir "$tmp" \
+    gh run download "$run_id" --name immich-screensaver.apk --dir "$tmp" \
       || die "run $run_id has no APK artifact. Is the signing key configured in the repository secrets?"
     apk="$(find "$tmp" -name '*.apk' | head -n 1)"
     ;;
@@ -92,10 +92,15 @@ if ! output="$(adb -s "$host" install -r "$apk" 2>&1)"; then
   exit 1
 fi
 
+# Lets the "Now playing" overlay item read the song from Spotify etc.; Android TV has no
+# settings screen for notification access.
+adb -s "$host" shell cmd notification allow_listener "$PACKAGE/nl.giejay.mediaslider.nowplaying.NowPlayingListener" \
+  || echo "Could not grant notification access; the Now playing item will stay empty." >&2
+
 if [ "$dream" = true ]; then
   echo "Starting the screensaver..."
   adb -s "$host" shell am start -n com.android.systemui/.Somnambulator >/dev/null \
-    || echo "Could not start the screensaver; is Immich TV selected as screensaver?" >&2
+    || echo "Could not start the screensaver; is Immich Screensaver selected as screensaver?" >&2
 else
   adb -s "$host" shell monkey -p "$PACKAGE" -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1 || true
 fi

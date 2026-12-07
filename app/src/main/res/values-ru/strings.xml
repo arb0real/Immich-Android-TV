@@ -145,21 +145,13 @@
     <string name="show_media_count_slideshow_desc">Показывать общее количество и текущий элемент</string>
     <string name="show_date_slideshow">Показывать дату</string>
     <string name="show_date_slideshow_desc">Показывать дату элемента в слайд-шоу</string>
-    <string name="show_date_top_left">Показывать дату сверху слева</string>
+    <string name="show_date_top_left">Показывать дату сверху</string>
     <string name="show_date_top_left_viewer_desc">Показывать дату элемента в оверлее сверху слева в просмотрщике. Независимо от нижних метаданных.</string>
-    <string name="show_date_top_left_screensaver_desc">Показывать дату элемента в оверлее сверху слева в заставке. Независимо от нижних метаданных.</string>
+    <string name="show_date_top_left_screensaver_desc">Показывать дату фото вверху экрана; для двух фото рядом — дату каждого над ним. Независимо от нижних метаданных.</string>
     <string name="show_city">Показывать город</string>
     <string name="show_city_desc">Показывать город элемента в слайд-шоу</string>
     <string name="customize_metadata_viewer">Настроить метаданные</string>
     <string name="configure_metadata_viewer">Настроить, что показывать в просмотрщике</string>
-    <string name="merge_portrait_photos">Объединять портретные фото</string>
-    <string name="merge_portrait_photos_desc">Показывать два портретных фото рядом</string>
-    <string name="safe_center_crop_max_cutoff_height">Safe Center Crop: макс. обрезка по высоте, %</string>
-    <string name="safe_center_crop_max_cutoff_height_desc">Максимальный процент обрезки высоты изображения при использовании SafeCenterCrop</string>
-    <string name="safe_center_crop_max_cutoff_width">Safe Center Crop: макс. обрезка по ширине, %</string>
-    <string name="safe_center_crop_max_cutoff_width_desc">Максимальный процент обрезки ширины изображения при использовании SafeCenterCrop</string>
-    <string name="photo_transformation">Преобразование фото</string>
-    <string name="photo_transformation_desc">Преобразование фото</string>
     <string name="force_original_video">Принудительно оригинальное видео</string>
     <string name="force_original_video_desc">Воспроизводить оригинальное видео, даже если доступна транскодированная версия</string>
     <string name="dpad_seek_in_video">D-pad перематывает видео</string>
@@ -170,8 +162,6 @@
     <string name="zoom_scroll_panoramas_desc">Во время слайд-шоу применяйте эффекты увеличения и панорамирования для отдельных страниц фотографии. Автоматически увеличивайте панорамные фотографии, чтобы заполнить экран, и прокручивайте снизу вверх или слева направо.</string>
     <string name="zoom_effect_percent">Величина эффекта увеличения %</string>
     <string name="zoom_effect_percent_desc">Регулировка силы эффекта увеличения.</string>
-    <string name="pan_effect_percent">Количество эффекта Пан %</string>
-    <string name="pan_effect_percent_desc">Отрегулируйте силу панорамирования.</string>
 
     <!-- Other preferences -->
     <string name="photos_in_albums">Фото в альбомах</string>
@@ -305,4 +295,33 @@
     <string name="meta_data_padding_dialog_title">Отступ сверху и снизу элемента</string>
     <string name="meta_data_delete_desc">Удалить элемент</string>
     <string name="meta_data_save_desc">Сохранить элемент</string>
+    <string name="category_photos">Фото</string>
+    <string name="category_videos">Видео</string>
+    <string name="category_info">Информация</string>
+    <string name="server_desc">Сменить сервер Immich или ключ API</string>
+    <string name="font_light">Светлый (исходный)</string>
+    <string name="font_regular">Обычный</string>
+    <string name="font_medium">Средний</string>
+    <string name="font_thin">Тонкий</string>
+    <string name="font_condensed">Узкий</string>
+    <string name="font_serif">С засечками</string>
+    <string name="font_monospace">Моноширинный</string>
+    <string name="color_white">Белый</string>
+    <string name="color_warm_white">Тёплый белый</string>
+    <string name="color_light_gray">Светло-серый</string>
+    <string name="shadow_none">Нет</string>
+    <string name="shadow_soft">Мягкая</string>
+    <string name="shadow_strong">Сильная</string>
+    <string name="overlay_font">Шрифт</string>
+    <string name="overlay_font_desc">Шрифт информационного текста</string>
+    <string name="overlay_text_size">Размер текста</string>
+    <string name="overlay_text_size_desc">Масштабирует весь текст поверх размера каждого элемента</string>
+    <string name="overlay_text_color">Цвет текста</string>
+    <string name="overlay_text_color_desc">Цвет информационного текста</string>
+    <string name="overlay_text_opacity">Непрозрачность текста</string>
+    <string name="overlay_text_opacity_desc">Меньше — текст прозрачнее</string>
+    <string name="overlay_text_shadow">Тень текста</string>
+    <string name="overlay_text_shadow_desc">Тень вокруг букв для читаемости на светлых фото</string>
+    <string name="overlay_backdrop">Тёмный фон</string>
+    <string name="overlay_backdrop_desc">Затемняет верх и низ экрана за текстом</string>
 </resources>

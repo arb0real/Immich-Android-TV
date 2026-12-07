@@ -14,6 +14,7 @@ enum class MetaDataType(val titleResId: Int, val defaultFontSize: Int) {
     FILENAME(R.string.filename, 18),
     FILEPATH(R.string.filepath, 18),
     MEDIA_COUNT(R.string.media_count, 18),
+    NOW_PLAYING(R.string.now_playing, 18),
     PEOPLE(R.string.people, 18);
 
     fun getTitle(context: Context): String {

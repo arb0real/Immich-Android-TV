@@ -10,6 +10,7 @@ import android.widget.RelativeLayout
 import android.widget.TextView
 import com.google.gson.JsonObject
 import com.zeuskartik.mediaslider.R
+import nl.giejay.mediaslider.config.OverlayTextStyle
 import nl.giejay.mediaslider.model.MetaDataType
 import nl.giejay.mediaslider.model.SliderItem
 import nl.giejay.mediaslider.util.MetaDataConverter
@@ -87,6 +88,27 @@ data class MetaDataMediaCount(override val align: AlignOption,
     }
 }
 
+/** The song playing on the TV (e.g. Spotify), from [MetaDataAdapter.nowPlaying]; not per photo. */
+data class MetaDataNowPlaying(override val align: AlignOption,
+                              override val fontSize: Int = MetaDataType.NOW_PLAYING.defaultFontSize,
+                              override val padding: Int = DEFAULT_PADDING) : MetaDataItem(MetaDataType.NOW_PLAYING) {
+    override fun createView(layoutInflater: LayoutInflater): View {
+        return layoutInflater.inflate(R.layout.metadata_item, null).also {
+            it.findViewById<TextView>(R.id.textView).maxLines = 1
+        }
+    }
+
+    override suspend fun getValue(context: Context, item: SliderItem, index: Int, totalCount: Int): String = ""
+
+    override fun updateView(view: TextView, value: String?) {
+        view.text = "♪ $value"
+    }
+
+    override fun getTitle(context: Context): String {
+        return context.getString(R.string.now_playing)
+    }
+}
+
 data class MetaDataSliderItem(val metaDataType: MetaDataType, override val align: AlignOption,
                               override val fontSize: Int = metaDataType.defaultFontSize,
                               override val padding: Int = DEFAULT_PADDING) : MetaDataItem(metaDataType) {
@@ -112,10 +134,14 @@ class MetaDataAdapter(val context: Context,
                       val items: List<MetaDataItem>,
                       private val portraitViewItems: List<MetaDataItem>,
                       private val getCurrentItem: () -> SliderItem,
-                      private val portraitMode: () -> Boolean) : BaseAdapter() {
+                      private val portraitMode: () -> Boolean,
+                      private val textStyle: OverlayTextStyle = OverlayTextStyle()) : BaseAdapter() {
     private val layoutInflater: LayoutInflater = LayoutInflater.from(context)
     private val viewsPerType: MutableMap<MetaDataType, View> = mutableMapOf()
     private val stateForItem = mutableMapOf<String, String>()
+
+    /** "Song — Artist" playing on the TV, shown by a [MetaDataNowPlaying] item; null hides it */
+    var nowPlaying: String? = null
 
     override fun getCount(): Int {
         return getItemsToShow().size
@@ -140,14 +166,13 @@ class MetaDataAdapter(val context: Context,
     }
 
     override fun getView(p0: Int, p1: View?, p2: ViewGroup?): View {
-        val key = resolveKey(p0)
-        val value = stateForItem[key]
+        val item = getItem(p0) as MetaDataItem
+        val value = if (item is MetaDataNowPlaying) nowPlaying else stateForItem[resolveKey(p0)]
         if(value.isNullOrBlank()) {
             return View(context).apply {
                 layoutParams = RelativeLayout.LayoutParams(0, 0)
             }
         }
-        val item = getItem(p0) as MetaDataItem
         // can't use p1 because the list might differ for every photo/adapter
         val view = viewsPerType.getOrPut(item.type) { item.createView(layoutInflater) }
         val textView = view.findViewById<TextView>(item.textViewResourceId)
@@ -157,7 +182,7 @@ class MetaDataAdapter(val context: Context,
             params.addRule(RelativeLayout.ALIGN_PARENT_RIGHT)
             view.layoutParams = params
         }
-        textView.textSize = item.fontSize.toFloat()
+        textStyle.applyTo(textView, item.fontSize)
         textView.setPadding(textView.paddingLeft, item.padding, textView.paddingRight, item.padding)
         item.updateView(textView, value)
         return view

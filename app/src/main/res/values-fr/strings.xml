@@ -144,21 +144,13 @@
     <string name="show_media_count_slideshow_desc">Afficher le nombre total d’éléments et l’élément actuellement sélectionné</string>
     <string name="show_date_slideshow">Afficher la date</string>
     <string name="show_date_slideshow_desc">Afficher la date de l’élément dans le diaporama</string>
-    <string name="show_date_top_left">Afficher la date en haut à gauche</string>
+    <string name="show_date_top_left">Afficher la date en haut</string>
     <string name="show_date_top_left_viewer_desc">Affiche la date de l’élément en overlay en haut à gauche dans la visionneuse. Indépendant des métadonnées en bas.</string>
-    <string name="show_date_top_left_screensaver_desc">Affiche la date de l’élément en overlay en haut à gauche dans l’écran de veille. Indépendant des métadonnées en bas.</string>
+    <string name="show_date_top_left_screensaver_desc">Affiche la date de la photo en haut de l’écran ; pour deux photos côte à côte, la date de chacune au-dessus d’elle. Indépendant des métadonnées en bas.</string>
     <string name="show_city">Afficher la ville</string>
     <string name="show_city_desc">Afficher la ville de l’élément dans le diaporama</string>
     <string name="customize_metadata_viewer">Personnaliser les métadonnées</string>
     <string name="configure_metadata_viewer">Configurer ce qui doit être affiché dans le visualiseur</string>
-    <string name="merge_portrait_photos">Fusionner les photos en portrait</string>
-    <string name="merge_portrait_photos_desc">Afficher deux photos en portrait côte à côte</string>
-    <string name="safe_center_crop_max_cutoff_height">Hauteur de coupe max. du recadrage centré sécurisé %</string>
-    <string name="safe_center_crop_max_cutoff_height_desc">Pourcentage maximal de hauteur d’image à couper lors de l’utilisation de SafeCenterCrop</string>
-    <string name="safe_center_crop_max_cutoff_width">Largeur de coupe max. du recadrage centré sécurisé %</string>
-    <string name="safe_center_crop_max_cutoff_width_desc">Pourcentage maximal de largeur d’image à couper lors de l’utilisation de SafeCenterCrop</string>
-    <string name="photo_transformation">Transformation de la photo</string>
-    <string name="photo_transformation_desc">Transformation de la photo</string>
     <string name="force_original_video">Forcer la vidéo originale</string>
     <string name="force_original_video_desc">Lire la vidéo originale, même lorsqu’un transcodage est disponible</string>
     <string name="dpad_seek_in_video">D-pad : déplacement dans la vidéo</string>
@@ -169,8 +161,6 @@
     <string name="zoom_scroll_panoramas_desc">Pendant les diaporamas, appliquer des effets de zoom et de panoramique aux pages avec une seule photo. Zoomer automatiquement les photos panoramiques pour remplir l’écran et les faire défiler de bas en haut ou de gauche à droite.</string>
     <string name="zoom_effect_percent">Intensité de l’effet de zoom %</string>
     <string name="zoom_effect_percent_desc">Ajuster l’intensité de l’effet de zoom.</string>
-    <string name="pan_effect_percent">Intensité de l’effet de panoramique %</string>
-    <string name="pan_effect_percent_desc">Ajuster l’intensité de l’effet de panoramique.</string>
 
     <!-- Other preferences -->
     <string name="photos_in_albums">Photos dans les albums</string>
@@ -303,4 +293,33 @@
     <string name="meta_data_padding_dialog_title">Marge au-dessus et au-dessous de l’élément</string>
     <string name="meta_data_delete_desc">Supprimer l’élément</string>
     <string name="meta_data_save_desc">Enregistrer l’élément</string>
+    <string name="category_photos">Photos</string>
+    <string name="category_videos">Vidéos</string>
+    <string name="category_info">Infos</string>
+    <string name="server_desc">Changer le serveur Immich ou la clé API</string>
+    <string name="font_light">Fine (d’origine)</string>
+    <string name="font_regular">Normale</string>
+    <string name="font_medium">Medium</string>
+    <string name="font_thin">Très fine</string>
+    <string name="font_condensed">Condensée</string>
+    <string name="font_serif">Serif</string>
+    <string name="font_monospace">Monospace</string>
+    <string name="color_white">Blanc</string>
+    <string name="color_warm_white">Blanc chaud</string>
+    <string name="color_light_gray">Gris clair</string>
+    <string name="shadow_none">Aucune</string>
+    <string name="shadow_soft">Douce</string>
+    <string name="shadow_strong">Forte</string>
+    <string name="overlay_font">Police</string>
+    <string name="overlay_font_desc">Police du texte d’information</string>
+    <string name="overlay_text_size">Taille du texte</string>
+    <string name="overlay_text_size_desc">Agrandit ou réduit tout le texte, en plus de la taille de chaque élément</string>
+    <string name="overlay_text_color">Couleur du texte</string>
+    <string name="overlay_text_color_desc">Couleur du texte d’information</string>
+    <string name="overlay_text_opacity">Opacité du texte</string>
+    <string name="overlay_text_opacity_desc">Plus bas rend le texte plus transparent</string>
+    <string name="overlay_text_shadow">Ombre du texte</string>
+    <string name="overlay_text_shadow_desc">Ombre autour des lettres, pour la lisibilité sur les photos claires</string>
+    <string name="overlay_backdrop">Fond sombre</string>
+    <string name="overlay_backdrop_desc">Assombrit le haut et le bas de l’écran derrière le texte</string>
 </resources>

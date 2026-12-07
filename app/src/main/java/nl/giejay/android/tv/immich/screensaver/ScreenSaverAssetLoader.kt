@@ -25,23 +25,26 @@ import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_ANIMATE_ASSET_SLIDE
 import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_INCLUDE_VIDEOS
 import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_INTERVAL
 import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_PLAY_SOUND
+import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_FONT
+import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_INFO_BACKDROP
 import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_SHOW_DATE_TOP_LEFT
+import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_TEXT_COLOR
+import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_TEXT_OPACITY
+import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_TEXT_SHADOW
+import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_TEXT_SIZE
 import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_TYPE
 import nl.giejay.android.tv.immich.shared.prefs.SLIDER_ANIMATION_SPEED
-import nl.giejay.android.tv.immich.shared.prefs.SLIDER_DPAD_SEEK_IN_VIDEO
 import nl.giejay.android.tv.immich.shared.prefs.SLIDER_FORCE_ORIGINAL_VIDEO
-import nl.giejay.android.tv.immich.shared.prefs.SLIDER_GLIDE_TRANSFORMATION
-import nl.giejay.android.tv.immich.shared.prefs.SLIDER_MAX_CUT_OFF_HEIGHT
-import nl.giejay.android.tv.immich.shared.prefs.SLIDER_MAX_CUT_OFF_WIDTH
-import nl.giejay.android.tv.immich.shared.prefs.SLIDER_MERGE_PORTRAIT_PHOTOS
 import nl.giejay.android.tv.immich.shared.prefs.SLIDER_ONLY_USE_THUMBNAILS
-import nl.giejay.android.tv.immich.shared.prefs.SLIDER_PAN_EFFECT
 import nl.giejay.android.tv.immich.shared.prefs.SLIDER_ZOOM_EFFECT
 import nl.giejay.android.tv.immich.shared.prefs.SLIDER_ZOOM_SCROLL_PANORAMAS
 import nl.giejay.android.tv.immich.shared.util.Utils.pmap
 import nl.giejay.android.tv.immich.shared.util.toSliderItems
 import nl.giejay.android.tv.immich.slider.FavoriteService
 import nl.giejay.mediaslider.config.MediaSliderConfiguration
+import nl.giejay.mediaslider.model.SliderItemViewHolder
+import nl.giejay.mediaslider.transformations.GlideTransformations
+import nl.giejay.mediaslider.transformations.HALF_MAX_CUT_OFF
 import nl.giejay.mediaslider.util.LoadMore
 import nl.giejay.mediaslider.util.LoadMoreResult
 import timber.log.Timber
@@ -72,7 +75,8 @@ internal fun buildScreenSaverConfiguration(
     assets: List<Asset>,
     loadMore: LoadMore?,
     scope: CoroutineScope,
-    favoriteService: FavoriteService
+    favoriteService: FavoriteService,
+    onSlideShown: (SliderItemViewHolder) -> Unit = {}
 ): MediaSliderConfiguration {
     val enabledPlugins = PreferenceManager.createEnabledSliderPlugins(scope, favoriteService)
     return MediaSliderConfiguration(
@@ -80,21 +84,27 @@ internal fun buildScreenSaverConfiguration(
         PreferenceManager.get(SCREENSAVER_INTERVAL),
         PreferenceManager.get(SLIDER_ONLY_USE_THUMBNAILS),
         PreferenceManager.get(SCREENSAVER_PLAY_SOUND),
-        assets.toSliderItems(keepOrder = false, mergePortrait = PreferenceManager.get(SLIDER_MERGE_PORTRAIT_PHOTOS)),
+        assets.toSliderItems(keepOrder = false, mergePortrait = true),
         loadMore,
+        onAssetSelected = onSlideShown,
         animationSpeedMillis = PreferenceManager.get(SLIDER_ANIMATION_SPEED),
-        maxCutOffHeight = PreferenceManager.get(SLIDER_MAX_CUT_OFF_HEIGHT),
-        maxCutOffWidth = PreferenceManager.get(SLIDER_MAX_CUT_OFF_WIDTH),
-        glideTransformation = PreferenceManager.get(SLIDER_GLIDE_TRANSFORMATION),
+        maxCutOffHeight = HALF_MAX_CUT_OFF,
+        maxCutOffWidth = HALF_MAX_CUT_OFF,
+        glideTransformation = GlideTransformations.FILL,
         enableSlideAnimation = PreferenceManager.get(SCREENSAVER_ANIMATE_ASSET_SLIDE),
-        gradiantOverlay = true,
+        gradiantOverlay = PreferenceManager.get(SCREENSAVER_INFO_BACKDROP),
         metaDataConfig = PreferenceManager.getAllMetaData(MetaDataScreen.SCREENSAVER),
         zoomAndScrollPanorama = PreferenceManager.get(SLIDER_ZOOM_SCROLL_PANORAMAS),
         zoomEffectPercent = PreferenceManager.get(SLIDER_ZOOM_EFFECT),
-        panEffectPercent = PreferenceManager.get(SLIDER_PAN_EFFECT),
         useLargeVideoBuffer = PreferenceManager.get(SLIDER_FORCE_ORIGINAL_VIDEO),
-        dpadSeeksInVideo = PreferenceManager.get(SLIDER_DPAD_SEEK_IN_VIDEO),
         showDateTopLeft = PreferenceManager.get(SCREENSAVER_SHOW_DATE_TOP_LEFT),
+        textStyle = overlayTextStyle(
+            PreferenceManager.get(SCREENSAVER_FONT),
+            PreferenceManager.get(SCREENSAVER_TEXT_SIZE),
+            PreferenceManager.get(SCREENSAVER_TEXT_COLOR),
+            PreferenceManager.get(SCREENSAVER_TEXT_OPACITY),
+            PreferenceManager.get(SCREENSAVER_TEXT_SHADOW)
+        ),
         controllerPlugins = enabledPlugins.controllerPlugins,
         viewPlugins = enabledPlugins.viewPlugins,
         keyEventPlugins = enabledPlugins.keyEventPlugins
@@ -112,7 +122,8 @@ class ScreenSaverAssetLoader(
     private val scope: CoroutineScope,
     private val apiClient: ApiClient,
     private val host: Host,
-    private val favoriteService: FavoriteService = FavoriteService()
+    private val favoriteService: FavoriteService = FavoriteService(),
+    shownAssetStore: ShownAssetStore = SharedPreferencesShownAssetStore()
 ) {
     interface Host {
         /** Host resolves [messageRes] against its own Context and shows a toast. */
@@ -134,8 +145,9 @@ class ScreenSaverAssetLoader(
 
     private var currentPage = 0
     private var excludedAssetIds: Set<String> = emptySet()
+    private val shownAssets = ShownAssets(shownAssetStore)
     private val filteredAssetLoader = FilteredAssetLoader(
-        filterAssets = { filterExcludedAssets(it, excludedAssetIds) }
+        filterAssets = { shownAssets.takeUnseen(filterExcludedAssets(it, excludedAssetIds)) }
     )
 
     fun start(): Job = scope.launch(Dispatchers.IO) {
@@ -188,7 +200,7 @@ class ScreenSaverAssetLoader(
             },
             { response ->
                 LoadMoreResult(
-                    response.assets.toSliderItems(false, PreferenceManager.get(SLIDER_MERGE_PORTRAIT_PHOTOS)),
+                    response.assets.toSliderItems(false, mergePortrait = true),
                     response.canLoadMore
                 )
             }
@@ -267,7 +279,9 @@ class ScreenSaverAssetLoader(
             }
         } else {
             host.onScreenSaverConfigurationReady(
-                buildScreenSaverConfiguration(assets, loadMore, scope, favoriteService)
+                buildScreenSaverConfiguration(assets, loadMore, scope, favoriteService) { slide ->
+                    shownAssets.markShown(listOfNotNull(slide.mainItem.id, slide.secondaryItem?.id))
+                }
             )
         }
     }

@@ -1,5 +1,11 @@
 package nl.giejay.mediaslider.view
 
+import nl.giejay.mediaslider.debug.slideLogLine
+import nl.giejay.mediaslider.debug.slideDebugLines
+import nl.giejay.mediaslider.debug.SliderDebug
+import android.widget.TextView
+import android.graphics.Typeface
+import android.graphics.Color
 import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -51,6 +57,7 @@ open class MediaSliderView(context: Context) : ConstraintLayout(context) {
     // view elements
     protected val mainHandler = Handler(Looper.getMainLooper())
     protected val mPager: ViewPager
+    private val debugPanel: TextView
     private val volumeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action == "android.media.VOLUME_CHANGED_ACTION" && isConfigReady) {
@@ -96,6 +103,94 @@ open class MediaSliderView(context: Context) : ConstraintLayout(context) {
         mPager = findViewById(R.id.pager)
         controller = MediaSliderController(context, mainHandler, mPager, playButton, this)
         playButton.setOnClickListener { controller.toggleSlideshow(true) }
+
+        SliderDebug.enabled = false
+        val density = resources.displayMetrics.density
+        debugPanel = TextView(context).apply {
+            visibility = GONE
+            typeface = Typeface.MONOSPACE
+            textSize = 13f
+            setTextColor(Color.WHITE)
+            setBackgroundColor(Color.argb(153, 0, 0, 0))
+            val padding = (12 * density).toInt()
+            setPadding(padding, padding, padding, padding)
+        }
+        addView(debugPanel, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+            topToTop = LayoutParams.PARENT_ID
+            endToEnd = LayoutParams.PARENT_ID
+            val margin = (24 * density).toInt()
+            setMargins(margin, margin, margin, margin)
+        })
+        controller.onToggleDebug = { toggleDebug() }
+    }
+
+    // -------------------------------------------------------------------------
+    // Debug info (Up)
+    // -------------------------------------------------------------------------
+
+    private val debugRefreshRunnable = object : Runnable {
+        override fun run() {
+            if (!SliderDebug.enabled) return
+            refreshDebugPanel()
+            mainHandler.postDelayed(this, 1000)
+        }
+    }
+
+    private fun toggleDebug() {
+        SliderDebug.enabled = !SliderDebug.enabled
+        debugPanel.visibility = if (SliderDebug.enabled) VISIBLE else GONE
+        mainHandler.removeCallbacks(debugRefreshRunnable)
+        if (SliderDebug.enabled) {
+            debugRefreshRunnable.run()
+        } else {
+            imageViews(mPager).forEach { it.invalidate() }
+        }
+    }
+
+    private fun refreshDebugPanel() {
+        if (!isConfigReady) return
+        val index = mPager.currentItem
+        val holder = config.items.getOrNull(index) ?: return
+        val playing = controller.slideShowPlaying
+        val next = controller.secondsToNextAsset()
+        val lines = slideDebugLines(holder.mainItem, zoomDescription(index), playing, next, index, config.items.size).toMutableList()
+        holder.secondaryItem?.let { right ->
+            lines.add(lines.size - 1, "— right photo —")
+            lines.addAll(lines.size - 1, slideDebugLines(right, "none", playing, next, index, config.items.size).dropLast(2))
+        }
+        debugPanel.text = lines.joinToString("\n")
+        // faces and crops arrive after the photo is shown
+        imageViews(mPager).forEach { it.invalidate() }
+    }
+
+    private fun zoomDescription(index: Int): String {
+        val page = mPager.findViewWithTag<ViewGroup>("view$index") ?: return "none"
+        return imageViews(page).firstOrNull()?.zoomDescription ?: "none"
+    }
+
+    private fun imageViews(group: ViewGroup): List<TouchImageView> = group.children.flatMap { child ->
+        when (child) {
+            is TouchImageView -> sequenceOf(child)
+            is ViewGroup -> imageViews(child).asSequence()
+            else -> emptySequence()
+        }
+    }.toList()
+
+    /** Logs the slide once its crop and faces had a moment to load. */
+    private fun scheduleSlideLog(index: Int) {
+        mainHandler.postDelayed({ logSlide(index) }, SLIDE_LOG_DELAY_MS)
+    }
+
+    /** One logcat line per photo, so a bad crop or a stall can be explained from the logs. */
+    private fun logSlide(index: Int) {
+        if (!isConfigReady || mPager.currentItem != index) return
+        val holder = config.items.getOrNull(index) ?: return
+        val playing = controller.slideShowPlaying
+        val next = controller.secondsToNextAsset()
+        Timber.i(slideLogLine(holder.mainItem, zoomDescription(index), playing, next, index, config.items.size))
+        holder.secondaryItem?.let {
+            Timber.i("  right photo: " + slideLogLine(it, "none", playing, next, index, config.items.size))
+        }
     }
 
     override fun onAttachedToWindow() {
@@ -218,6 +313,7 @@ open class MediaSliderView(context: Context) : ConstraintLayout(context) {
                 config.onAssetSelected(sliderItem)
 
                 if (sliderItem.type == SliderItemType.VIDEO) {
+                    scheduleSlideLog(sliderItemIndex)
                     val viewTag = mPager.findViewWithTag<ExoPlayerView>("view$sliderItemIndex") ?: return
                     if (!viewTag.isReady()) {
                         Timber.e("Player is not initialized properly, cannot play video.")
@@ -238,15 +334,23 @@ open class MediaSliderView(context: Context) : ConstraintLayout(context) {
                 } else {
                     controller.setCurrentPlayer(null)
                     controller.configureController(sliderItem, sliderItemIndex)
+                    // a zoom never carries over to another photo
+                    imageViews(mPager).forEach { it.stopZoomEffect() }
+                    val viewTag = mPager.findViewWithTag<ViewGroup>("view$sliderItemIndex")
+                    val touchImageView = viewTag?.children?.firstOrNull() as? TouchImageView
+                    val zooms = controller.slideShowPlaying && touchImageView != null && config.zoomAndScrollPanorama &&
+                        !sliderItem.hasSecondaryItem()
                     if (controller.slideShowPlaying) {
                         controller.startTimerNextAsset()
-                        val viewTag = mPager.findViewWithTag<ViewGroup>("view$sliderItemIndex") ?: return
-                        val touchImageView = viewTag.children.first() as? TouchImageView
-                        if (touchImageView != null && config.zoomAndScrollPanorama && config.interval >= 10 && mainItem.isPanorama) {
-                            touchImageView.zoomAndScrollPanorama(config, sliderItem)
-                        } else if (touchImageView != null && config.zoomAndScrollPanorama && !mainItem.isPanorama) {
-                            touchImageView.zoomAndPanEffect(config, sliderItem)
-                        }
+                    }
+                    if (zooms && mainItem.isPanorama && config.interval >= 10) {
+                        touchImageView!!.zoomAndScrollPanorama(config, sliderItem)
+                        touchImageView.zoomDescription = "panorama scroll"
+                        scheduleSlideLog(sliderItemIndex)
+                    } else if (zooms) {
+                        touchImageView!!.zoomTowardFaces(config) { logSlide(sliderItemIndex) }
+                    } else {
+                        scheduleSlideLog(sliderItemIndex)
                     }
                 }
             }
@@ -266,6 +370,9 @@ open class MediaSliderView(context: Context) : ConstraintLayout(context) {
     }
 
     fun onDestroy() {
+        SliderDebug.enabled = false
+        mainHandler.removeCallbacks(debugRefreshRunnable)
+        imageViews(mPager).forEach { it.stopZoomEffect() }
         ioScope.cancel()
         viewPlugins.forEach { it.plugin.onDestroy(viewPluginContext, it.state) }
         controller.onDestroy()
@@ -309,6 +416,7 @@ open class MediaSliderView(context: Context) : ConstraintLayout(context) {
 
 
     companion object {
+        private const val SLIDE_LOG_DELAY_MS = 1500L
         @SuppressLint("UnsafeOptInUsageError")
         fun prepareMedia(mediaUrl: String, player: ExoPlayer, factory: DefaultHttpDataSource.Factory) {
             val mediaUri = Uri.parse(mediaUrl)

@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.Matrix
 import android.graphics.PointF
 import android.graphics.RectF
@@ -28,6 +30,12 @@ import android.widget.Scroller
 import androidx.appcompat.widget.AppCompatImageView
 import com.zeuskartik.mediaslider.R
 import nl.giejay.mediaslider.config.MediaSliderConfiguration
+import nl.giejay.mediaslider.model.FaceStatus
+import nl.giejay.mediaslider.model.Box
+import android.os.SystemClock
+import nl.giejay.mediaslider.debug.SliderDebug
+import nl.giejay.mediaslider.model.toBitmapBox
+import nl.giejay.mediaslider.model.SliderItem
 import nl.giejay.mediaslider.model.SliderItemViewHolder
 import kotlin.math.abs
 import kotlin.math.max
@@ -55,6 +63,9 @@ class TouchImageView @JvmOverloads constructor(context: Context, attrs: Attribut
     // saved prior to the screen rotating.
     //
     private var matrix: Matrix? = null
+
+    /** The photo shown, for the debug face boxes and the zoom toward faces. */
+    var sliderItem: SliderItem? = null
     private var prevMatrix: Matrix? = null
     private var isZoomEnabled: Boolean = false
 
@@ -311,6 +322,96 @@ class TouchImageView @JvmOverloads constructor(context: Context, attrs: Attribut
             delayedZoomVariables = null
         }
         super.onDraw(canvas)
+        if (SliderDebug.enabled) {
+            drawFaceBoxes(canvas)
+        }
+    }
+
+    /** What the zoom did on this photo, for the debug info. */
+    var zoomDescription: String = "none"
+
+    private val faceBoxPaint by lazy {
+        Paint().apply {
+            style = Paint.Style.STROKE
+            color = Color.YELLOW
+            strokeWidth = 3 * resources.displayMetrics.density
+        }
+    }
+
+    /** Outlines the faces Immich found, where they are on screen after the crop. */
+    private fun drawFaceBoxes(canvas: Canvas) {
+        faceBoxesInView().forEach { box ->
+            canvas.drawRect(box.left, box.top, box.right, box.bottom, faceBoxPaint)
+        }
+    }
+
+    /** The faces of the photo shown, in view coordinates (before any zoom). */
+    private fun faceBoxesInView(): List<Box> {
+        val item = sliderItem ?: return emptyList()
+        val faces = item.cachedFocusAreas() ?: return emptyList()
+        val crop = item.crop ?: return emptyList()
+        val image = drawable ?: return emptyList()
+        return faces.map { face ->
+            val box = face.toBitmapBox(crop, image.intrinsicWidth, image.intrinsicHeight)
+            val rect = RectF(box.left, box.top, box.right, box.bottom)
+            imageMatrix.mapRect(rect)
+            rect.offset(paddingLeft.toFloat(), paddingTop.toFloat())
+            Box(rect.left, rect.top, rect.right, rect.bottom)
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Zoom toward faces
+    // -------------------------------------------------------------------------
+
+    private var pendingZoom: Runnable? = null
+
+    /** Stops any zoom effect and shows the full photo again. */
+    fun stopZoomEffect() {
+        pendingZoom?.let { removeCallbacks(it) }
+        pendingZoom = null
+        animate().cancel()
+        scaleX = 1f
+        scaleY = 1f
+        translationX = 0f
+        translationY = 0f
+        zoomDescription = "none"
+    }
+
+    /**
+     * One slow zoom toward the faces (or the center), easing in and out, then holding still.
+     * Waits up to [ZOOM_WAIT_MS] for the photo and its faces; [onPlanned] runs once decided.
+     */
+    fun zoomTowardFaces(config: MediaSliderConfiguration, onPlanned: () -> Unit) {
+        stopZoomEffect()
+        val deadline = SystemClock.uptimeMillis() + ZOOM_WAIT_MS
+        val attempt = object : Runnable {
+            override fun run() {
+                val item = sliderItem
+                val ready = drawable != null && item?.crop != null && item.faceStatus != FaceStatus.NotLoaded
+                if (!ready && SystemClock.uptimeMillis() < deadline) {
+                    postDelayed(this, 250)
+                    return
+                }
+                pendingZoom = null
+                val faces = if (ready) faceBoxesInView() else emptyList()
+                val plan = planZoom(width.toFloat(), height.toFloat(), faces, config.zoomEffectPercent, config.interval)
+                if (plan != null) {
+                    zoomDescription = plan.describe()
+                    animate()
+                        .setStartDelay(0)
+                        .setDuration(plan.durationMs)
+                        .setInterpolator(AccelerateDecelerateInterpolator())
+                        .scaleX(plan.scale).scaleY(plan.scale)
+                        .translationX(plan.translationX).translationY(plan.translationY)
+                        .withEndAction(null)
+                        .start()
+                }
+                onPlanned()
+            }
+        }
+        pendingZoom = attempt
+        attempt.run()
     }
 
     public override fun onConfigurationChanged(newConfig: Configuration) {
@@ -1411,119 +1512,11 @@ class TouchImageView @JvmOverloads constructor(context: Context, attrs: Attribut
         }
     }
 
-    fun zoomAndPanEffect(config: MediaSliderConfiguration, sliderItem: SliderItemViewHolder) {
-        if (!config.isOnlyUseThumbnails && config.interval <= 3)
-            return
-
-        val zoomEffectPercent = config.zoomEffectPercent.toFloat() / 100.0f
-        val panEffectPercent = config.panEffectPercent.toFloat() / 100.0f
-        val xLimit = (imageWidth * 0.5).toInt()
-        val yLimit = (imageHeight * 0.5).toInt()
-        fun getRandomScaleValue(): Float {
-            return ((50..200).random().toFloat() / 100.0f * zoomEffectPercent) + 1.0f
-        }
-        fun getRandomPanValue(limit: Int, ): Float {
-            return (-1 * limit..limit).random().toFloat() * panEffectPercent
-        }
-        fun getRandomSubDuration(duration: Long) : Long{
-            return (duration * ((20..80).random().toFloat() / 100.0f)).toLong()
-        }
-        val rndX = getRandomPanValue(xLimit)
-        val rndY = getRandomPanValue(yLimit)
-        val rndScale = getRandomScaleValue()
-        val rndScaleModifier = floatArrayOf(.85f, .90f, .95f, 1f, 1f, 1f, 1f, 1.05f, 1.10f, 1.15f).random()
-        var rndX2 = rndX
-        var rndY2 = rndY
-        var rndScale2 = rndScale
-        val actionDuration = (config.interval * 0.98f * 1000).toLong()
-        var phase1Duration = actionDuration
-        var phase2Duration = actionDuration
-        var randomAction = 0
-        val onlyUse1PhaseActions = config.interval <= 5
-        val canUseZoomOutActions = config.animationSpeedMillis <= 100 && ((config.isOnlyUseThumbnails && config.interval < 10) || (config.interval >= 10))
-        val randomActionLowerLimit = 0
-        val randomActionUpperLimit1Phase = 2
-        val randomActionUpperLimit1PhaseExcludingZoomOut = 1
-        val randomActionUpperLimit2PhaseExcludingZoomOut = 8
-        var randomActionUpperLimit = 13
-
-        if(onlyUse1PhaseActions) {
-            randomActionUpperLimit = if (canUseZoomOutActions) randomActionUpperLimit1Phase else randomActionUpperLimit1PhaseExcludingZoomOut
-            randomAction =(randomActionLowerLimit .. randomActionUpperLimit).random()
-        }
-        else {
-            randomActionUpperLimit = if (canUseZoomOutActions) randomActionUpperLimit else randomActionUpperLimit2PhaseExcludingZoomOut
-            randomAction =(randomActionLowerLimit .. randomActionUpperLimit).random()
-            phase1Duration = getRandomSubDuration(actionDuration)
-            phase2Duration =  actionDuration - phase1Duration
-            if(randomAction in 8..9) {
-                rndX2 = getRandomPanValue(xLimit)
-                rndY2 = getRandomPanValue(yLimit)
-                rndScale2 = getRandomScaleValue()
-            }
-        }
-
-        if(!canUseZoomOutActions && randomAction == 2)
-            randomAction = 1
-
-        when (randomAction) {
-            1 -> {
-                //Zoom In
-                zoomAndPanRunnable(0,0, 1.0f, 0.0f, 0.0f,actionDuration, rndScale, rndX, rndY, false, 0)
-            }
-            2 -> {
-                //Zoom Out
-                zoomAndPanRunnable(0,0, rndScale, rndX, rndY, actionDuration, 1.0f, 0.0f, 0.0f, false,0)
-            }
-            3 -> {
-                //Zoom In and Pan to Center
-                zoomAndPanRunnable(0,phase1Duration, rndScale, rndX, rndY, phase2Duration, (rndScale * rndScaleModifier), 0.0f, 0.0f, false,0)
-            }
-            4 -> {
-                //Zoom In and Pan opposite XY
-                zoomAndPanRunnable(0,phase1Duration, rndScale, rndX, rndY, phase2Duration, (rndScale * rndScaleModifier), -1 * rndX, -1 * rndY, false,0)
-            }
-            5 -> {
-                //Zoom In and Pan opposite X
-                zoomAndPanRunnable(0,phase1Duration, rndScale, rndX, rndY, phase2Duration, (rndScale * rndScaleModifier), -1 * rndX, rndY, false,0)
-            }
-            6 -> {
-                //Zoom In and Pan opposite Y
-                zoomAndPanRunnable(0,phase1Duration, rndScale, rndX, rndY, phase2Duration, (rndScale * rndScaleModifier), rndX, -1 * rndY, false,0)
-            }
-            7 -> {
-                //Zoom In and hold
-                zoomAndPanRunnable(0,phase1Duration, rndScale, rndX, rndY, phase2Duration, rndScale, rndX, rndY, false,0)
-            }
-            8 -> {
-                //Zoom In and to new Random
-                zoomAndPanRunnable(0,phase1Duration, rndScale, rndX, rndY, phase2Duration, rndScale2, rndX2, rndY2, false,0)
-            }
-            9 -> {
-                //Zoomed In To New Random, if slide animation is 100 or less, and thumbnails are being used below 10 second interval
-                zoomAndPanRunnable(0,0, rndScale, rndX, rndY, actionDuration, rndScale2, rndX2, rndY2, false,0)
-            }
-            10 -> {
-                //Zoomed In Pan to Center
-                zoomAndPanRunnable(0,0, rndScale, rndX, rndY, actionDuration, (rndScale * rndScaleModifier), 0.0f, 0.0f, false,0)
-            }
-            11 -> {
-                //Zoomed In Pan opposite XY
-                zoomAndPanRunnable(0,0, rndScale, rndX, rndY, actionDuration, (rndScale * rndScaleModifier), -1 * rndX, -1 * rndY, false,0)
-            }
-            12 -> {
-                //Zoomed In Pan opposite X
-                zoomAndPanRunnable(0,0, rndScale, rndX, rndY, actionDuration, (rndScale * rndScaleModifier), -1 * rndX, rndY, false,0)
-            }
-            13 -> {
-                //Zoomed In Pan opposite Y
-                zoomAndPanRunnable(0,0, rndScale, rndX, rndY, actionDuration, (rndScale * rndScaleModifier), rndX, -1 * rndY, false,0)
-            }
-        }
-    }
-
     companion object {
         private const val DEBUG = "DEBUG"
+
+        /** How long a zoom waits for the photo and its faces before zooming to the center. */
+        private const val ZOOM_WAIT_MS = 3000L
 
         //
         // SuperMin and SuperMax multipliers. Determine how much the image can be

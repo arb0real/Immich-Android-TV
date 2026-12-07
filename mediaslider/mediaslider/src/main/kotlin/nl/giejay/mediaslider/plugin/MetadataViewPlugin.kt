@@ -13,8 +13,10 @@ import nl.giejay.mediaslider.adapter.AlignOption
 import nl.giejay.mediaslider.adapter.MetaDataAdapter
 import nl.giejay.mediaslider.adapter.MetaDataClock
 import nl.giejay.mediaslider.adapter.MetaDataMediaCount
+import nl.giejay.mediaslider.adapter.MetaDataNowPlaying
 import nl.giejay.mediaslider.config.MediaSliderConfiguration
 import nl.giejay.mediaslider.model.SliderItem
+import nl.giejay.mediaslider.nowplaying.NowPlayingMonitor
 import nl.giejay.mediaslider.model.SliderItemType
 import nl.giejay.mediaslider.model.SliderItemViewHolder
 import nl.giejay.mediaslider.view.MediaSliderController
@@ -30,17 +32,19 @@ class MetadataViewPlugin : SliderViewPlugin<MetadataRenderState>, SliderControll
                 val currentItem = context.currentItemProvider()
                 if (currentItem.hasSecondaryItem()) currentItem.secondaryItem!! else currentItem.mainItem
             },
-            { context.currentItemProvider().hasSecondaryItem() }
+            { context.currentItemProvider().hasSecondaryItem() },
+            config.textStyle
         )
 
         val leftAdapter = MetaDataAdapter(
             context.context,
             config.metaDataConfig.filter { it.align == AlignOption.LEFT },
-            config.metaDataConfig.filterNot { it is MetaDataClock || it is MetaDataMediaCount }
+            config.metaDataConfig.filterNot { it is MetaDataClock || it is MetaDataMediaCount || it is MetaDataNowPlaying }
                 .map { it.withAlign(align = AlignOption.LEFT) }
                 .distinct(),
             { context.currentItemProvider().mainItem },
-            { context.currentItemProvider().hasSecondaryItem() }
+            { context.currentItemProvider().hasSecondaryItem() },
+            config.textStyle
         )
 
         return MetadataRenderState(leftAdapter, rightAdapter)
@@ -72,6 +76,21 @@ class MetadataViewPlugin : SliderViewPlugin<MetadataRenderState>, SliderControll
         val listViewLeft = context.rootView.findViewById<ListView>(R.id.metadata_view_left) ?: return
         listViewLeft.divider = null
         listViewLeft.adapter = pluginState.leftAdapter
+
+        pluginState.nowPlaying?.close()
+        pluginState.nowPlaying = if (config.metaDataConfig.any { it is MetaDataNowPlaying }) {
+            NowPlayingMonitor.observe(context.context) { song ->
+                listOf(pluginState.leftAdapter, pluginState.rightAdapter).forEach {
+                    it.nowPlaying = song
+                    it.notifyDataSetChanged()
+                }
+            }
+        } else null
+    }
+
+    override fun onDestroy(context: SliderViewPluginContext, state: MetadataRenderState?) {
+        state?.nowPlaying?.close()
+        state?.nowPlaying = null
     }
 
     override fun onPageSettled(
